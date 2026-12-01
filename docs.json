@@ -310,6 +310,10 @@
       "destination": "/getting-started/api-key"
     },
     {
+      "source": "/docs/getting-started",
+      "destination": "/getting-started/steps"
+    },
+    {
       "source": "/docs/getting-list-of-products",
       "destination": "/features/product-catalog"
     },
@@ -379,6 +383,10 @@
       "destination": "/changelog/network/changes"
     },
     {
+      "source": "/v2023-07-27/page/runa-network-updates",
+      "destination": "/changelog/network/changes"
+    },
+    {
       "source": "/changelog/network/additions",
       "destination": "/changelog/network/2026/additions"
     },
@@ -411,6 +419,14 @@
       "destination": "/reference/2024-02-05/endpoint/orders/list"
     },
     {
+      "source": "/reference/getorder",
+      "destination": "/reference/2024-02-05/endpoint/orders/get"
+    },
+    {
+      "source": "/reference/getorders",
+      "destination": "/reference/2024-02-05/endpoint/orders/list"
+    },
+    {
       "source": "/reference/getproducts",
       "destination": "/reference/2024-02-05/endpoint/products/list"
     },
@@ -425,6 +441,10 @@
     {
       "source": "/reference/getsingleproduct",
       "destination": "/reference/2024-02-05/endpoint/products/get"
+    },
+    {
+      "source": "/api-reference/orders/get-an-orders-details-and-status",
+      "destination": "/reference/2024-02-05/endpoint/orders/get"
     },
     {
       "source": "/reference/order-completion",
