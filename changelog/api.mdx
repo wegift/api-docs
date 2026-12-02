@@ -4,6 +4,16 @@ icon: newspaper
 description: "Changelog of all major API updates, new features, removals, and improvements."
 ---
 
+<Update label="2 December 2026" tags={["Rate limits"]}>
+
+## Per-second rate limits rolling out
+
+We've started rolling out the [per-second rate limits](#rate-limits-per-second-on-every-endpoint): each endpoint is limited to **5 requests per second**, counted separately for each endpoint. The rollout is gradual and takes about two weeks. During the rollout, limits may not be strictly enforced yet, so a rate that works today may receive `429 Too Many Requests` responses later. Design your integration to stay within 5 requests per second per endpoint.
+
+See [rate limits](/best-practices/rate-limits) for how to handle `429` responses.
+
+</Update>
+
 <Update label="November 2026" tags={["Feature", "Webhooks"]}>
 
 ## New order and payout webhooks

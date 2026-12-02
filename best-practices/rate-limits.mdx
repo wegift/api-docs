@@ -4,17 +4,20 @@ description: "How to handle rate limits when using the Runa API"
 icon: "stopwatch"
 ---
 
-API requests to create orders are subject to rate limiting. If the rate is exceeded, you'll get an HTTP `429 Too Many Requests` response. Your API client code should be able to handle this response and retry the request after a short period.
+API requests to all endpoints are subject to rate limiting. If the rate is exceeded, you'll get an HTTP `429 Too Many Requests` response. Your API client code should be able to handle this response and retry the request after a short period.
 
-<Card title="Ordering rate limit" icon="stopwatch" horizontal>
-  Orders are currently limited to **300 per minute**. This includes requests
-  that fail due to errors. This rate limit may change in the future.
+<Card title="Rate limit" icon="stopwatch" horizontal>
+  The rate limit is **5 requests per second per endpoint**. Each endpoint has
+  its own limit, so requests to one endpoint don't count towards another.
+  However, requests that fail due to errors do count towards the limit. This
+  rate limit may change in the future.
 </Card>
 
 <Warning>
-  From 16 November 2026, every endpoint is limited to **5 requests per second**,
-  shared across your customer account. See the
-  [API changelog](/changelog/api) for details.
+  We're rolling out these limits gradually over two weeks from 2 December 2026.
+  During the rollout, limits may not be strictly enforced yet, so a rate that
+  works today may receive `429` responses later. Design your integration to stay
+  within 5 requests per second per endpoint.
 </Warning>
 
 ## Handling rate limits
