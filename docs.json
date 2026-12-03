@@ -136,6 +136,10 @@
                 ]
               },
               {
+                "group": "Shop",
+                "pages": ["reference/2024-02-05/endpoint/shop/handoff"]
+              },
+              {
                 "group": "Balance",
                 "pages": ["reference/2024-02-05/endpoint/balance/get"]
               },
