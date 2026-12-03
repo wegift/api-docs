@@ -41,6 +41,10 @@
     {
       "name": "Orders",
       "description": "Operations related to ordering and orders."
+    },
+    {
+      "name": "Shop",
+      "description": "Operations related to Runa shops."
     }
   ],
   "paths": {
@@ -900,6 +904,220 @@
           "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
+    },
+    "/shop/handoff": {
+      "post": {
+        "operationId": "createShopHandoff",
+        "tags": ["Shop"],
+        "summary": "Create a shop handoff",
+        "description": "Creates a one-time link that signs a shopper in to your Runa shop. Call it from your server when a signed-in user of your site chooses to open the shop, then redirect their browser to the `redirectUrl` in the response. For a single product shop, also send the `productId` the shopper chose.\n\n**Required scope:** `write:shop`",
+        "security": [
+          {
+            "ApiKeyAuth": ["write:shop"]
+          }
+        ],
+        "servers": [
+          {
+            "url": "https://api.runa.io/v2",
+            "description": "Production"
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-Api-Version"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The shopper to sign in and where to send them.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopHandoffRequest"
+              },
+              "example": {
+                "customerEmail": "alex@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopHandoffResponse"
+                },
+                "example": {
+                  "token": "ONE_TIME_TOKEN",
+                  "redirectUrl": "https://shop.example.com/handoff?token=ONE_TIME_TOKEN",
+                  "expiresInSeconds": 60,
+                  "handoffId": "0b6f2a4e-5c1d-4e8a-9f3b-7d2c1a6e4b90"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field of the request is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ShopErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponse"
+                    }
+                  ]
+                },
+                "example": {
+                  "errors": [
+                    {
+                      "code": "101",
+                      "description": "must be a well-formed email address",
+                      "field": "customerEmail"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": {
+            "description": "The API key doesn't have the `write:shop` scope, your account has no shop, or the shopper is blocked from the shop",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ShopErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponse"
+                    }
+                  ]
+                },
+                "example": {
+                  "errors": [
+                    {
+                      "code": "FORBIDDEN",
+                      "description": "Customer is not set up for Shop"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`productId` was sent, but your account has no shop",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopErrorResponse"
+                },
+                "example": {
+                  "errors": [
+                    {
+                      "code": "110",
+                      "description": "No shop is available for this organisation"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The product named in `productId` is not available in the shop, or `productId` was sent to a full page shop",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopErrorResponse"
+                },
+                "example": {
+                  "errors": [
+                    {
+                      "code": "118",
+                      "description": "This product is not available in this shop"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many handoff requests",
+            "headers": {
+              "Retry-After": {
+                "description": "The number of seconds to wait before sending another request.",
+                "schema": {
+                  "type": "integer",
+                  "examples": [42]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopErrorResponse"
+                },
+                "example": {
+                  "errors": [
+                    {
+                      "code": "TOO_MANY_REQUESTS",
+                      "description": "Too many handoff requests; try again later"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ShopErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponse"
+                    }
+                  ]
+                },
+                "example": {
+                  "errors": [
+                    {
+                      "code": "100",
+                      "description": "An internal server error occurred"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The request can't be handled right now. Try again shortly",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopErrorResponse"
+                },
+                "example": {
+                  "errors": [
+                    {
+                      "code": "SERVICE_UNAVAILABLE",
+                      "description": "Unable to take the request now; try again later"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "webhooks": {
@@ -1229,6 +1447,91 @@
             "type": "string",
             "description": "The value to encode in the barcode.",
             "examples": ["6280399992147003"]
+          }
+        }
+      },
+      "ShopHandoffRequest": {
+        "title": "Shop handoff request",
+        "type": "object",
+        "required": ["customerEmail"],
+        "properties": {
+          "customerEmail": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "description": "The email address of the shopper to sign in. Take it from your own signed-in user, never from input the user can change. A shopper who is new to the shop is added to it.",
+            "examples": ["alex@example.com"]
+          },
+          "productId": {
+            "type": "string",
+            "pattern": "^[\\w.-]{1,128}$",
+            "description": "The code of the product the shopper chose, from [list products](/reference/2024-02-05/endpoint/products/list). Send it in every request to a single product shop, and never to a full page shop. The product must be orderable in the shop's currency and country. The shop opens on that product, ready to buy.",
+            "examples": ["AMZ-US"]
+          },
+          "trackingReference": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Your own reference for this visit, such as a click or member id."
+          },
+          "initiatedBy": {
+            "type": "string",
+            "maxLength": 254,
+            "description": "The system or person that started the handoff, recorded in Runa's audit trail."
+          }
+        }
+      },
+      "ShopHandoffResponse": {
+        "title": "Shop handoff",
+        "type": "object",
+        "required": ["token", "redirectUrl", "expiresInSeconds", "handoffId"],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The one-time token that signs the shopper in. It is already part of `redirectUrl`. Treat it as a credential."
+          },
+          "redirectUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The link to redirect the shopper's browser to. It works once, and only until it expires."
+          },
+          "expiresInSeconds": {
+            "type": "integer",
+            "description": "How long the link is valid for, in seconds.",
+            "examples": [60]
+          },
+          "handoffId": {
+            "type": "string",
+            "description": "Runa's id for this handoff. Keep it with your own record of the visit and quote it to Runa support."
+          }
+        }
+      },
+      "ShopErrorResponse": {
+        "title": "Shop error",
+        "description": "The error response of the shop endpoints. It differs from the generic Runa API error response.",
+        "type": "object",
+        "required": ["errors"],
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["code", "description"],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "The error code. See the endpoint's page for the codes it returns.",
+                  "examples": ["101"]
+                },
+                "description": {
+                  "type": "string",
+                  "description": "A human readable summary of the error."
+                },
+                "field": {
+                  "type": "string",
+                  "description": "The request field the error is about, when there is one."
+                }
+              }
+            }
           }
         }
       },

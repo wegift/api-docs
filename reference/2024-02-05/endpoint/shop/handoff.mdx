@@ -1,0 +1,114 @@
+---
+title: "Create a shop handoff"
+openapi: "/reference/2024-02-05/openapi.json POST /shop/handoff"
+playground: "none"
+description: "Creates a one-time link that signs a shopper in to your Runa shop"
+---
+
+A Runa shop is a storefront where your users buy gift cards. Your users don't create an account in the shop. Your site tells Runa who the shopper is with this endpoint, and Runa returns a one-time link that signs them in.
+
+This endpoint is for customers who have a Runa shop. If your account has no shop, the request is rejected with a `403`, or with a `404` when it includes `productId`.
+
+## Shop experiences
+
+Your shop is set up with one experience, which you agree with Runa. The experience decides what the shopper sees when the shop opens, and whether you send `productId` in the request.
+
+| Experience     | What the shopper sees                                                                              | `productId`                                                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Full page      | The whole shop, opened on its home page. The shopper can browse and buy any of its products.       | Don't send it. A request with `productId` is rejected with a `422`.                                                                      |
+| Single product | One product, opened ready to buy. Use it when your site has already shown the shopper the product. | Send it in every request: the code of the product the shopper chose, from [list products](/reference/2024-02-05/endpoint/products/list). |
+
+<Note>
+
+The request is not rejected when a single product shop is sent no `productId`, so make sure your integration always sends it. If you're not sure which experience your shop has, contact your account manager.
+
+</Note>
+
+## Sending a shopper to your shop
+
+<Steps>
+  <Step title="Create an API key with the write:shop scope">
+    Follow [creating an API key](/getting-started/api-key) to create a production key, and select the `write:shop` scope in the scopes step. We recommend a key that has only this scope and is used only for the shop.
+  </Step>
+  <Step title="Request a handoff from your server">
+    When a signed-in user of your site chooses to open the shop, call this endpoint from your server with their email address.
+
+    ```bash
+    curl -X POST https://api.runa.io/v2/shop/handoff \
+      -H "X-Api-Key: YOUR_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"customerEmail": "alex@example.com"}'
+    ```
+
+    For a single product shop, also send the product the shopper chose:
+
+    ```bash
+    curl -X POST https://api.runa.io/v2/shop/handoff \
+      -H "X-Api-Key: YOUR_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"customerEmail": "alex@example.com", "productId": "AMZ-US"}'
+    ```
+
+    The response contains the link to send the shopper to:
+
+    ```json
+    {
+      "token": "ONE_TIME_TOKEN",
+      "redirectUrl": "https://shop.example.com/handoff?token=ONE_TIME_TOKEN",
+      "expiresInSeconds": 60,
+      "handoffId": "0b6f2a4e-5c1d-4e8a-9f3b-7d2c1a6e4b90"
+    }
+    ```
+
+  </Step>
+  <Step title="Redirect the shopper">
+    Redirect the shopper's browser to `redirectUrl` straight away. The link works once and expires after `expiresInSeconds`. The shop signs the shopper in and opens.
+  </Step>
+</Steps>
+
+<Warning>
+
+Only call this endpoint from your server. Anyone who holds your API key can sign in to your shop as any shopper, so never put the key in a web page or a mobile app. Take `customerEmail` from your own signed-in user, never from input the user can change.
+
+</Warning>
+
+The link signs the shopper in, so treat `token` and `redirectUrl` as credentials. Don't log them, store them, or send them by email. Request a new handoff each time a user opens the shop.
+
+## Errors
+
+This endpoint's errors come in two formats, so check which one you received before you read it.
+
+- A `401`, and a `403` for a key without the `write:shop` scope, use the [standard error format](/reference/2024-02-05/errors), with a `type` and a `message`. A `400` or a `500` can also come in this format.
+- The other errors use a list of `errors` that each have a `code` and a `description`, and a `field` when the error is about one field of the request:
+
+```json
+{
+  "errors": [
+    {
+      "code": "101",
+      "description": "must be a well-formed email address",
+      "field": "customerEmail"
+    }
+  ]
+}
+```
+
+| Status | Code                  | Meaning                                                                                                                 |
+| ------ | --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `400`  | `101`                 | A field of the request is missing or invalid. `field` names it.                                                         |
+| `403`  | `FORBIDDEN`           | Your account has no shop. Contact your account manager.                                                                 |
+| `403`  | `124`                 | The shopper is blocked from the shop.                                                                                   |
+| `404`  | `110`                 | `productId` was sent, but your account has no shop. Contact your account manager.                                       |
+| `422`  | `118`                 | The product named in `productId` is not available in the shop. It must be orderable in the shop's currency and country. |
+| `422`  | `119`                 | `productId` was sent to a full page shop. Only a single product shop accepts it.                                        |
+| `429`  | `TOO_MANY_REQUESTS`   | You have sent too many handoff requests. See [rate limit](#rate-limit).                                                 |
+| `500`  | `100`                 | An unexpected error happened on Runa's side. Try again later, and contact support if it continues.                      |
+| `500`  | `108`                 | Your shop is not fully set up. Contact your account manager.                                                            |
+| `503`  | `SERVICE_UNAVAILABLE` | The request can't be handled right now. Try again shortly.                                                              |
+| `503`  | `115`                 | The shop service is temporarily unavailable. Try again shortly.                                                         |
+
+## Rate limit
+
+This endpoint accepts **60 requests per minute** for your customer account, shared by all of your API keys. Further requests in that minute are rejected with a `429`, and the `Retry-After` header gives the number of seconds to wait before trying again.
+
+This limit is stricter than the general [rate limit](/best-practices/rate-limits) of 5 requests per second per endpoint, so plan for 60 per minute. Spread requests out rather than sending them in bursts.

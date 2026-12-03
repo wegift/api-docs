@@ -4,6 +4,16 @@ icon: newspaper
 description: "Changelog of all major API updates, new features, removals, and improvements."
 ---
 
+<Update label="December 2026" tags={["Feature", "Shop"]}>
+
+## Shop handoff endpoint and the write:shop scope
+
+Customers with a Runa shop can now send their users into it with the API. [Create a shop handoff](/reference/2024-02-05/endpoint/shop/handoff) returns a one-time link that signs a shopper in to your shop.
+
+The endpoint requires the new `write:shop` [scope](/best-practices/authentication#scopes), which you can select when you create a production API key.
+
+</Update>
+
 <Update label="2 December 2026" tags={["Rate limits"]}>
 
 ## Per-second rate limits rolling out
@@ -34,13 +44,13 @@ They use the [Standard Webhooks](/reference/webhooks#event-format) format. `orde
 
 From 16 November 2026, rate limits are measured per second instead of per minute, and apply to every endpoint, not just create order.
 
-| | Today | From 16 November 2026 |
-| --- | --- | --- |
-| How the limit is measured | Per minute | Per second |
-| Create order limit | 300 requests per minute | 5 requests per second |
-| Other endpoints | Not rate-limited | 5 requests per second each |
-| Limit shared across | Your customer account | Your customer account (no change) |
-| Limit applied | Create order only | Separately to each endpoint |
+|                           | Today                   | From 16 November 2026             |
+| ------------------------- | ----------------------- | --------------------------------- |
+| How the limit is measured | Per minute              | Per second                        |
+| Create order limit        | 300 requests per minute | 5 requests per second             |
+| Other endpoints           | Not rate-limited        | 5 requests per second each        |
+| Limit shared across       | Your customer account   | Your customer account (no change) |
+| Limit applied             | Create order only       | Separately to each endpoint       |
 
 Your overall create order capacity stays the same, but requests must be spread evenly instead of sent in bursts. For example, if you send 20 create order requests in one second, only 5 are accepted and the other 15 receive a `429 Too Many Requests` response.
 
