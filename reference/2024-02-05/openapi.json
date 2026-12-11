@@ -1659,7 +1659,14 @@
           "email_address": {
             "$ref": "#/components/schemas/DistributionEmailAddress"
           },
-          "template_id": { "$ref": "#/components/schemas/RedemptionTemplateId" }
+          "template_id": {
+            "$ref": "#/components/schemas/RedemptionTemplateId"
+          },
+          "send_email": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether Runa emails the recipient about this order item. Set to `false` to send no emails."
+          }
         }
       },
       "PayoutSelectionTemplate": {
