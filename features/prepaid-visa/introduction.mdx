@@ -81,6 +81,8 @@ You can restrict where a prepaid Visa card can be spent by attaching a Runa-auth
 
 For Reload Cards, you can use the `RECIPIENT` distribution method to enable automatic top-ups. Specify a unique `recipient_reference` to identify the recipient. For subsequent orders, use the same `recipient_reference` and we will automatically reload the existing card.
 
+To send the recipient no emails for an order item, set `send_email` to `false` in the distribution method. It defaults to `true`.
+
 ```http title="Example Reload Card order" icon="globe" expandable
 POST https://api.runa.io/v2/order
 Content-Type: application/json
