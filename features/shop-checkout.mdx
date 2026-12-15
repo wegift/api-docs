@@ -55,10 +55,12 @@ sequenceDiagram
     Open `redirectUrl` within 60 seconds. It works once. The shopper's basket holds the products you sent, and the gift cards are emailed to `customerEmail`.
   </Step>
   <Step title="Take the shopper back">
-    When the shopper has paid, the checkout sends them to your shop's return URL, which you agree with Runa. Runa adds two query parameters to it:
+    The checkout sends the shopper to your shop's return URL, which you agree with Runa, with two query parameters added:
 
     - `status`: `success`, `failed` or `pending`
     - `trackingReference`: the reference you sent
+
+    Only a final result returns on its own: `success` straight away, `failed` when the order fails after the payment, and `pending` after 10 seconds if the order is still processing. When a card is declined, the shopper stays on the payment page to try again, and can tap "Return to app", which returns `failed`.
 
   </Step>
   <Step title="Confirm the outcome">
