@@ -41,6 +41,10 @@
     {
       "name": "Orders",
       "description": "Operations related to ordering and orders."
+    },
+    {
+      "name": "Shop",
+      "description": "Operations related to Runa shops."
     }
   ],
   "paths": {
@@ -900,6 +904,317 @@
           "500": { "$ref": "#/components/responses/InternalServerError" }
         }
       }
+    },
+    "/shop/handoff": {
+      "post": {
+        "operationId": "createShopHandoff",
+        "tags": ["Shop"],
+        "summary": "Create a shop handoff",
+        "description": "Creates a one-time link that signs a shopper in to your Runa shop. Call it from your server, then redirect the shopper to `redirectUrl`. What you send depends on your shop's experience: see the page above.\n\n**Required scope:** `write:shop`",
+        "security": [
+          {
+            "ApiKeyAuth": ["write:shop"]
+          }
+        ],
+        "servers": [
+          {
+            "url": "https://api.runa.io/v2",
+            "description": "Production"
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-Api-Version"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The shopper to sign in and where to send them.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopHandoffRequest"
+              },
+              "examples": {
+                "fullPage": {
+                  "summary": "Full page shop",
+                  "value": {
+                    "customerEmail": "alex@example.com"
+                  }
+                },
+                "singleProduct": {
+                  "summary": "Single product shop",
+                  "value": {
+                    "customerEmail": "alex@example.com",
+                    "productId": "AMZ-US"
+                  }
+                },
+                "checkout": {
+                  "summary": "Checkout shop",
+                  "value": {
+                    "customerEmail": "alex@example.com",
+                    "trackingReference": "purchase-1234",
+                    "products": [
+                      {
+                        "productCode": "AMZ-US",
+                        "faceValue": "25.00",
+                        "quantity": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopHandoffResponse"
+                },
+                "example": {
+                  "token": "ONE_TIME_TOKEN",
+                  "redirectUrl": "https://shop.example.com/handoff?token=ONE_TIME_TOKEN",
+                  "expiresInSeconds": 60,
+                  "handoffId": "0b6f2a4e-5c1d-4e8a-9f3b-7d2c1a6e4b90"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "A checkout for this `trackingReference` is being paid or has been paid. `meta` names it: read its state with `meta.handoffId`, and send the request again only if that checkout fails.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "meta": {
+                          "type": "object",
+                          "description": "The checkout that holds the reference.",
+                          "properties": {
+                            "handoffId": {
+                              "type": "string",
+                              "description": "Its handoff id."
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": ["processing", "completed"],
+                              "description": "Its state."
+                            },
+                            "orderId": {
+                              "type": "string",
+                              "description": "`completed` only: its order id."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "type": "validation_error",
+                  "message": "A checkout for this reference is being paid or already paid",
+                  "help": "Read the status of the existing checkout with the 'handoffId' in 'meta'. Send this request again only if that checkout's payment fails.",
+                  "meta": {
+                    "handoffId": "0b6f2a4e-5c1d-4e8a-9f3b-7d2c1a6e4b90",
+                    "status": "processing"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A product is not available in the shop, or the request doesn't fit the shop's experience",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "type": "validation_error",
+                  "message": "products[0].productCode: This product is not available in this shop",
+                  "help": "Please correct the request and try again."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many handoff requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "type": "rate_limit",
+                  "message": "Too many handoff requests; try again later",
+                  "help": "Please wait before retrying. The 'Retry-After' header, when present, gives the number of seconds to wait."
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "The number of seconds to wait before sending another request.",
+                "schema": {
+                  "type": "integer",
+                  "examples": [42]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "The request can't be handled right now. Try again shortly",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "type": "internal_server_error",
+                  "message": "Unable to take the request now; try again later",
+                  "help": "Please try again, or contact ordersupport@runa.io for assistance."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shop/handoff/{handoffId}": {
+      "get": {
+        "operationId": "getShopHandoff",
+        "tags": ["Shop"],
+        "summary": "Get a checkout handoff",
+        "description": "Gets the state of a checkout started with a shop handoff.\n\n**Required scope:** `write:shop`",
+        "security": [
+          {
+            "ApiKeyAuth": ["write:shop"]
+          }
+        ],
+        "servers": [
+          {
+            "url": "https://api.runa.io/v2",
+            "description": "Production"
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-Api-Version"
+          },
+          {
+            "name": "handoffId",
+            "in": "path",
+            "required": true,
+            "description": "The `handoffId` returned when the handoff was created.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopCheckoutHandoff"
+                },
+                "example": {
+                  "handoffId": "0b6f2a4e-5c1d-4e8a-9f3b-7d2c1a6e4b90",
+                  "trackingReference": "purchase-1234",
+                  "shopId": "3c9d7e1a-2b4f-4a6c-8e0d-5f1b2a3c4d5e",
+                  "status": "completed",
+                  "createdAt": "2026-12-14T10:14:30Z",
+                  "orderId": "O-0000000000",
+                  "items": [
+                    {
+                      "productCode": "AMZ-US",
+                      "name": "Amazon",
+                      "faceValue": 25.0,
+                      "currency": "USD"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "description": "Too many status requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "type": "rate_limit",
+                  "message": "Too many handoff requests; try again later",
+                  "help": "Please wait before retrying. The 'Retry-After' header, when present, gives the number of seconds to wait."
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "The number of seconds to wait before sending another request.",
+                "schema": {
+                  "type": "integer",
+                  "examples": [42]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "The request can't be handled right now. Try again shortly",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "type": "internal_server_error",
+                  "message": "Unable to take the request now; try again later",
+                  "help": "Please try again, or contact ordersupport@runa.io for assistance."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "webhooks": {
@@ -1229,6 +1544,175 @@
             "type": "string",
             "description": "The value to encode in the barcode.",
             "examples": ["6280399992147003"]
+          }
+        }
+      },
+      "ShopHandoffRequest": {
+        "title": "Shop handoff request",
+        "type": "object",
+        "required": ["customerEmail"],
+        "properties": {
+          "customerEmail": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "description": "The email address of the shopper. Take it from your own signed-in user, never from input the user can change. A checkout shop emails the gift cards to it.",
+            "examples": ["alex@example.com"]
+          },
+          "shopId": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Which of your shops to open, when you have more than one. Without it, your default shop."
+          },
+          "productId": {
+            "type": "string",
+            "pattern": "^[\\w.-]{1,128}$",
+            "description": "Single product shops only, and in every request: the code of the product the shopper chose, from [list products](/reference/2024-02-05/endpoint/products/list). It must be orderable in the shop's currency and country.",
+            "examples": ["AMZ-US"]
+          },
+          "trackingReference": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Checkout shops: required. Your own id for this purchase. A new handoff with the same reference replaces an unpaid checkout, and is rejected with a `409` while a payment for it is in progress or made. It comes back on the return URL, the checkout's status and the `shopOrderCompletion` webhook. Other shops: optional.",
+            "examples": ["purchase-1234"]
+          },
+          "products": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "Checkout shops only, and required there: the gift cards to pay for. Products must be USD gift cards the shop sells, at a face value the product offers.",
+            "items": {
+              "$ref": "#/components/schemas/ShopHandoffProduct"
+            }
+          },
+          "initiatedBy": {
+            "type": "string",
+            "maxLength": 254,
+            "description": "The system or person that started the handoff, recorded in Runa's audit trail."
+          }
+        }
+      },
+      "ShopHandoffProduct": {
+        "title": "Checkout product",
+        "type": "object",
+        "required": ["productCode", "faceValue", "quantity"],
+        "properties": {
+          "productCode": {
+            "type": "string",
+            "pattern": "^[\\w.-]{1,128}$",
+            "description": "The product code, from [list products](/reference/2024-02-05/endpoint/products/list).",
+            "examples": ["AMZ-US"]
+          },
+          "faceValue": {
+            "type": "string",
+            "description": "The face value of each gift card, with up to 2 decimal places.",
+            "examples": ["25.00"]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "How many gift cards of this product and face value.",
+            "examples": [1]
+          }
+        }
+      },
+      "ShopHandoffResponse": {
+        "title": "Shop handoff",
+        "type": "object",
+        "required": ["token", "redirectUrl", "expiresInSeconds", "handoffId"],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The one-time token that signs the shopper in. It is already part of `redirectUrl`. Treat it as a credential."
+          },
+          "redirectUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The link to redirect the shopper's browser to. It works once, and only until it expires."
+          },
+          "expiresInSeconds": {
+            "type": "integer",
+            "description": "How long the link is valid for, in seconds.",
+            "examples": [60]
+          },
+          "handoffId": {
+            "type": "string",
+            "description": "Runa's id for this handoff. Keep it with your own record of the visit and quote it to Runa support."
+          }
+        }
+      },
+      "ShopCheckoutHandoff": {
+        "title": "Checkout handoff",
+        "type": "object",
+        "required": ["handoffId", "shopId", "status"],
+        "properties": {
+          "handoffId": {
+            "type": "string",
+            "description": "Runa's id for the handoff."
+          },
+          "trackingReference": {
+            "type": "string",
+            "description": "The reference you sent."
+          },
+          "shopId": {
+            "type": "string",
+            "description": "The shop the handoff opened."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "created",
+              "expired",
+              "opened",
+              "processing",
+              "completed",
+              "failed",
+              "abandoned",
+              "superseded"
+            ],
+            "description": "The state of the checkout. See [checkout states](/features/shop-checkout#checkout-states)."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the handoff was created. Left out after 24 hours."
+          },
+          "supersededBy": {
+            "type": "string",
+            "description": "`superseded` only: the handoff that replaced this one."
+          },
+          "orderId": {
+            "type": "string",
+            "description": "`completed` only: the order id, for [get order details](/reference/2024-02-05/endpoint/orders/get)."
+          },
+          "items": {
+            "type": "array",
+            "description": "`completed` only: one entry per gift card.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productCode": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The brand name."
+                },
+                "faceValue": {
+                  "type": "number"
+                },
+                "currency": {
+                  "type": "string",
+                  "examples": ["USD"]
+                }
+              }
+            }
+          },
+          "failureReason": {
+            "type": "string",
+            "enum": ["payment", "fraud", "order"],
+            "description": "`failed` only: why the checkout failed."
           }
         }
       },

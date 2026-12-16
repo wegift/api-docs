@@ -1,0 +1,17 @@
+---
+title: "Get a checkout handoff"
+openapi: "/reference/2024-02-05/openapi.json GET /shop/handoff/{handoffId}"
+playground: "none"
+description: "Get the state of a checkout started with a shop handoff"
+---
+
+<Info>
+  This endpoint is for customers with a Runa shop. To get one, contact your
+  account manager.
+</Info>
+
+Use this endpoint to confirm the outcome of a [checkout](/features/shop-checkout) before you act on it. The `status` your app receives when the shopper returns is only a hint.
+
+Runa keeps the details of a handoff for 24 hours. After that, a handoff that led to an order can still be read, without `createdAt`. A handoff id that is unknown or belongs to another customer gets a `404`.
+
+This endpoint accepts 120 requests per minute for your customer account.

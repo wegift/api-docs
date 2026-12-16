@@ -1,0 +1,29 @@
+---
+title: "Create a shop handoff"
+openapi: "/reference/2024-02-05/openapi.json POST /shop/handoff"
+playground: "none"
+description: "Creates a one-time link that signs a shopper in to your Runa shop"
+---
+
+<Info>
+  This endpoint is for customers with a Runa shop. To get one, contact your
+  account manager.
+</Info>
+
+Your users don't create an account in your Runa shop. Your server tells Runa who the shopper is with this endpoint, and Runa returns a one-time link that signs them in. Redirect the shopper to `redirectUrl` straight away: it works once and expires after `expiresInSeconds`.
+
+What you send depends on your shop's experience, which you agree with Runa:
+
+| Experience     | What the shopper sees                       | What to send                                                                                               |
+| -------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Full page      | The whole shop, opened on its home page.    | `customerEmail` only.                                                                                      |
+| Single product | One product, opened ready to buy.           | `customerEmail` and, in every request, the `productId` the shopper chose.                                  |
+| Checkout       | A payment page for products your app chose. | `customerEmail`, `trackingReference` and `products`. See [checkout for your app](/features/shop-checkout). |
+
+<Warning>
+
+Call this endpoint only from your server, and take `customerEmail` from your own signed-in user. Anyone with your API key can sign in to your shop as any shopper. Treat `token` and `redirectUrl` as credentials: don't log or store them.
+
+</Warning>
+
+This endpoint accepts 60 requests per minute for your customer account.

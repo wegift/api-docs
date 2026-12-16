@@ -65,6 +65,7 @@
               "features/user-redemption-templates",
               "features/merchant-selection-template",
               "features/embedded-fx",
+              "features/shop-checkout",
               {
                 "group": "Push to Card",
                 "icon": "boxes-stacked",
@@ -133,6 +134,13 @@
                   "reference/2024-02-05/endpoint/products/get",
                   "reference/2024-02-05/endpoint/products/countries",
                   "reference/2024-02-05/endpoint/products/categories"
+                ]
+              },
+              {
+                "group": "Shop",
+                "pages": [
+                  "reference/2024-02-05/endpoint/shop/handoff",
+                  "reference/2024-02-05/endpoint/shop/handoff-status"
                 ]
               },
               {

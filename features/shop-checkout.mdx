@@ -1,0 +1,136 @@
+---
+title: Checkout for your app
+description: Let your users pay for gift cards on a Runa-hosted checkout
+icon: cart-shopping
+---
+
+<Info>
+  Checkout is a Runa shop feature. To use it, your account needs a Runa shop set
+  up with the checkout experience. If you're not sure you have one, or want one,
+  contact your account manager.
+</Info>
+
+With a checkout shop, your app shows the gift cards and the shopper chooses them. Runa hosts the payment page, places the order and emails the gift cards to the shopper. Your app opens the checkout, and takes the shopper back when they have paid.
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    participant App as Your app
+    participant Server as Your server
+    participant Runa
+    App->>Server: Shopper chooses gift cards
+    Server->>Runa: POST /shop/handoff
+    Runa-->>Server: redirectUrl, handoffId
+    Server-->>App: redirectUrl
+    App->>Runa: Open redirectUrl
+    Note over Runa: Shopper pays
+    Runa-->>App: Return URL with status and trackingReference
+    App->>Server: Shopper is back
+    Server->>Runa: GET /shop/handoff/{handoffId}
+    Runa-->>Server: status
+    Runa--)Server: shopOrderCompletion webhook
+```
+
+<Steps>
+  <Step title="Show the gift cards">
+    List the products your shop sells with [list products](/reference/2024-02-05/endpoint/products/list) and [get product details](/reference/2024-02-05/endpoint/products/get). A checkout shop sells USD gift cards, at the face values each product offers.
+  </Step>
+  <Step title="Create the checkout">
+    When the shopper is ready to pay, call [create a shop handoff](/reference/2024-02-05/endpoint/shop/handoff) from your server with an API key that has the `write:shop` scope.
+
+    ```bash
+    curl -X POST https://api.runa.io/v2/shop/handoff \
+      -H "X-Api-Key: YOUR_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "customerEmail": "alex@example.com",
+        "trackingReference": "purchase-1234",
+        "products": [
+          { "productCode": "AMZ-US", "faceValue": "25.00", "quantity": 1 }
+        ]
+      }'
+    ```
+
+    `trackingReference` is your own id for this purchase. Keep `handoffId` from the response with it.
+
+  </Step>
+  <Step title="Open the checkout">
+    Open `redirectUrl` within 60 seconds. It works once. The shopper's basket holds the products you sent, and the gift cards are emailed to `customerEmail`.
+  </Step>
+  <Step title="Take the shopper back">
+    The checkout sends the shopper to your shop's return URL, which you agree with Runa, with two query parameters added:
+
+    - `status`: `success`, `failed` or `pending`
+    - `trackingReference`: the reference you sent
+
+    Only a final result returns on its own: `success` straight away, `failed` when the order fails after the payment, and `pending` after 10 seconds if the order is still processing. When a card is declined, the shopper stays on the payment page to try again, and can tap "Return to app", which returns `failed`.
+
+  </Step>
+  <Step title="Confirm the outcome">
+    The `status` on the return URL is only a hint. Before you act on a purchase, read it with [get a checkout handoff](/reference/2024-02-05/endpoint/shop/handoff-status), or wait for the webhook.
+  </Step>
+</Steps>
+
+## Opening the checkout in your app
+
+Open `redirectUrl` in an in-app browser tab: `SFSafariViewController` on iOS and Custom Tabs on Android. Card payments, Apple Pay, Google Pay and 3-D Secure work there without extra set-up in your app.
+
+An embedded web view (`WKWebView` or Android `WebView`) can also work, but some payment methods need extra set-up in your app, and PayPal doesn't support web views. Talk to your account manager before you choose one.
+
+## Trying again
+
+A purchase is identified by your shop and its `trackingReference`, which must match exactly.
+
+- If the shopper doesn't pay, create a new handoff with the same `trackingReference`. When the same shopper opens it, it replaces their earlier checkout, which then reads `superseded`.
+- If a payment for that reference is in progress or has been made, the request is rejected with a `409`, and the shopper is not charged twice. The error's `meta.handoffId` names the checkout that holds the reference: read its state, and send the request again only if it fails.
+
+## Checkout states
+
+[Get a checkout handoff](/reference/2024-02-05/endpoint/shop/handoff-status) answers one of these states:
+
+| `status`     | Meaning                                                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `created`    | The link has not been opened yet.                                                                                              |
+| `expired`    | The link was not opened within 60 seconds.                                                                                     |
+| `opened`     | The shopper is on the checkout and has not paid yet.                                                                           |
+| `processing` | The payment is in progress, or the gift cards are being issued.                                                                |
+| `completed`  | The shopper has paid and the gift cards are issued. `orderId` and `items` are included.                                        |
+| `failed`     | The purchase failed. `failureReason` is `payment` (the payment was declined), `fraud` (the fraud check refused it) or `order`. |
+| `abandoned`  | The checkout was opened more than 30 minutes ago and nothing was paid.                                                         |
+| `superseded` | A newer handoff with the same `trackingReference` replaced this one. `supersededBy` names it.                                  |
+
+`failed` and `abandoned` can still change for a few minutes, because a shopper whose payment was declined can try again. `completed` is final.
+
+To get the gift card links of a completed checkout, call [get order details](/reference/2024-02-05/endpoint/orders/get) with its `orderId`, using a key with the `read:order` scope.
+
+## The shopOrderCompletion webhook
+
+When a checkout completes, Runa sends a `shopOrderCompletion` event to your [webhooks](/reference/webhooks). It is sent only for completed orders, and it can arrive after the status reads `completed`. Match it to your purchase with `tracking_reference`.
+
+```json
+{
+  "order_id": "O-0000000000",
+  "created_at": "2026-12-14T10:15:00Z",
+  "currency": "USD",
+  "tracking_reference": "purchase-1234",
+  "transaction_reference": "SHOP_ID:ORDER_ID",
+  "order_items": [
+    {
+      "product_code": "AMZ-US",
+      "face_value": "25.00",
+      "sale_price": "25.00",
+      "cost_price": "24.00",
+      "discount": "1.00",
+      "quantity": 1
+    }
+  ],
+  "total_sale_price": "25.00",
+  "total_cost_price": "24.00",
+  "total_discount": "1.00"
+}
+```
+
+## Testing
+
+The shop endpoints are not available in the [playground](/reference/2024-02-05/playground). Your account manager sets up a test shop for you, with its own API address and key. On the test shop's checkout, pay with card number `4111 1111 1111 1111`, any future expiry date and any security code. No money moves.
