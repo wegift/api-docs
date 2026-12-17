@@ -83,7 +83,7 @@ An embedded web view (`WKWebView` or Android `WebView`) can also work, but some 
 A purchase is identified by your shop and its `trackingReference`, which must match exactly.
 
 - If the shopper doesn't pay, create a new handoff with the same `trackingReference`. When the same shopper opens it, it replaces their earlier checkout, which then reads `superseded`.
-- If a payment for that reference is in progress or has been made, the request is rejected with a `409`, and the shopper is not charged twice. The error's `meta.handoffId` names the checkout that holds the reference: read its state, and send the request again only if it fails.
+- If a payment for that reference is in progress or has been made, the request is rejected with a `409` of type `checkout_reference_in_use`, and the shopper is not charged twice. The error's `meta.handoffId` names the checkout that holds the reference: read its state, and send the request again only if it fails.
 
 ## Checkout states
 
