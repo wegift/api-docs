@@ -395,6 +395,10 @@
       "destination": "/changelog/network/changes"
     },
     {
+      "source": "/v2023-07-27/page/runa-network-removals",
+      "destination": "/changelog/network/removals"
+    },
+    {
       "source": "/changelog/network/additions",
       "destination": "/changelog/network/2026/additions"
     },
@@ -453,6 +457,10 @@
     {
       "source": "/api-reference/orders/get-an-orders-details-and-status",
       "destination": "/reference/2024-02-05/endpoint/orders/get"
+    },
+    {
+      "source": "/api-reference/orders/get-a-list-of-orders",
+      "destination": "/reference/2024-02-05/endpoint/orders/list"
     },
     {
       "source": "/reference/order-completion",
