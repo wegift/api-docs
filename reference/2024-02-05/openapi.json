@@ -985,25 +985,56 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/BadRequest"
+            "description": "The request is not valid. When a field is at fault, `details` locates it with the type `invalid_value`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopHandoffError"
+                },
+                "example": {
+                  "type": "bad_request",
+                  "message": "customerEmail: must be a well-formed email address",
+                  "help": "Please correct the request and try again.",
+                  "details": [
+                    {
+                      "type": "invalid_value",
+                      "message": "must be a well-formed email address",
+                      "location": ["customerEmail"]
+                    }
+                  ]
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "description": "The shopper is blocked (`shopper_blocked`), the shop is not active (`shop_not_available`), or the key may not do this (`forbidden`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopHandoffError"
+                },
+                "example": {
+                  "type": "shopper_blocked",
+                  "message": "This shopper cannot use the shop",
+                  "help": "Your account or this shopper is not permitted to do this. Please contact your account manager if you believe this is wrong."
+                }
+              }
+            }
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
           "409": {
-            "description": "A checkout for this `trackingReference` is being paid or has been paid. `meta` names it: read its state with `meta.handoffId`, and send the request again only if that checkout fails.",
+            "description": "`checkout_reference_in_use`: a checkout for this `trackingReference` is being paid or has been paid. `meta` names it: read its state with `meta.handoffId`, and send the request again only if that checkout fails.",
             "content": {
               "application/json": {
                 "schema": {
                   "allOf": [
                     {
-                      "$ref": "#/components/schemas/ApiErrorResponse"
+                      "$ref": "#/components/schemas/ShopHandoffError"
                     },
                     {
                       "type": "object",
@@ -1032,7 +1063,7 @@
                   ]
                 },
                 "example": {
-                  "type": "validation_error",
+                  "type": "checkout_reference_in_use",
                   "message": "A checkout for this reference is being paid or already paid",
                   "help": "Read the status of the existing checkout with the 'handoffId' in 'meta'. Send this request again only if that checkout's payment fails.",
                   "meta": {
@@ -1044,16 +1075,23 @@
             }
           },
           "422": {
-            "description": "A product is not available in the shop, or the request doesn't fit the shop's experience",
+            "description": "A product or value is not available in the shop (`product_not_available`, `value_not_available`), or the request doesn't fit the shop's experience (`shop_type_not_supported`). When a line of `products` is at fault, `details` locates it",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
+                  "$ref": "#/components/schemas/ShopHandoffError"
                 },
                 "example": {
-                  "type": "validation_error",
+                  "type": "product_not_available",
                   "message": "products[0].productCode: This product is not available in this shop",
-                  "help": "Please correct the request and try again."
+                  "help": "Please correct the request and try again.",
+                  "details": [
+                    {
+                      "type": "product_not_available",
+                      "message": "This product is not available in this shop",
+                      "location": ["products", "0", "productCode"]
+                    }
+                  ]
                 }
               }
             }
@@ -1715,6 +1753,71 @@
             "description": "`failed` only: why the checkout failed."
           }
         }
+      },
+      "ShopHandoffError": {
+        "title": "Shop handoff error",
+        "required": ["type", "message"],
+        "type": "object",
+        "properties": {
+          "type": {
+            "title": "Type",
+            "description": "What went wrong. One of the shop handoff types (`product_not_available`, `value_not_available`, `shop_type_not_supported`, `checkout_reference_in_use`, `shopper_blocked`, `shop_not_available`), or otherwise the type of the status, such as `bad_request` or `validation_error`.",
+            "type": "string",
+            "examples": ["product_not_available"]
+          },
+          "message": {
+            "title": "Message",
+            "description": "A human readable summary of the error.",
+            "type": "string",
+            "examples": [
+              "products[0].productCode: This product is not available in this shop"
+            ]
+          },
+          "help": {
+            "title": "Help",
+            "description": "Additional information that pertains to the error. `null` when there is nothing further to add.",
+            "type": ["string", "null"],
+            "examples": ["Please correct the request and try again."]
+          },
+          "details": {
+            "title": "Details",
+            "description": "The fields at fault. Present only on a `400` or `422` that names a field.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShopHandoffErrorDetail"
+            }
+          }
+        },
+        "description": "An error from the shop handoff endpoints."
+      },
+      "ShopHandoffErrorDetail": {
+        "title": "Shop handoff error detail",
+        "required": ["type", "message", "location"],
+        "type": "object",
+        "properties": {
+          "type": {
+            "title": "Type",
+            "description": "The shop handoff type of this field's error, or `invalid_value` for a field that is not valid.",
+            "type": "string",
+            "examples": ["invalid_value"]
+          },
+          "message": {
+            "title": "Message",
+            "description": "A human readable summary of the field's error.",
+            "type": "string",
+            "examples": ["must be a well-formed email address"]
+          },
+          "location": {
+            "title": "Location",
+            "description": "The path to the field in the request.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "examples": [["products", "0", "productCode"]]
+          }
+        },
+        "description": "A field at fault and its error."
       },
       "ApiErrorResponse": {
         "title": "Error",

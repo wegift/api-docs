@@ -27,3 +27,20 @@ Call this endpoint only from your server, and take `customerEmail` from your own
 </Warning>
 
 This endpoint accepts 60 requests per minute for your customer account.
+
+## Errors
+
+Errors use the [standard error format](/reference/2024-02-05/errors). These refusals have a `type` of their own:
+
+| `type`                      | Status | Returned when                                                                                  |
+| --------------------------- | ------ | ---------------------------------------------------------------------------------------------- |
+| `product_not_available`     | `422`  | A product is not available in your shop.                                                       |
+| `value_not_available`       | `422`  | A product is not sold at the requested value.                                                  |
+| `shop_type_not_supported`   | `422`  | The product or products don't fit your shop's experience.                                      |
+| `checkout_reference_in_use` | `409`  | The `trackingReference` belongs to a checkout that is being paid or has been paid. See `meta`. |
+| `shopper_blocked`           | `403`  | The shopper can't use the shop.                                                                |
+| `shop_not_available`        | `403`  | The shop is not active.                                                                        |
+
+Any other error has the type of its status, such as `bad_request` or `validation_error`.
+
+A `400` or `422` that names a field has `details`, which locates it: each item has a `type`, a `message` and a `location`, the path to the field in the request, such as `["products", "0", "productCode"]`. Its `type` is one of the types above, or `invalid_value` for a field that is not valid. Other errors have no `details`.
