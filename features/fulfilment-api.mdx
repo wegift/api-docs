@@ -29,7 +29,7 @@ curl -X POST "https://api.runa.io/v2/order-item/E-01P2K5GWRECHT908FY184ZZ9VG/ful
 The order item must meet all of the following:
 
 - It is neither cancelled nor expired.
-- Its `payout_type` is `gift_card` or `subscription`.
+- Its `payout_type` is `gift_card` or `subscription`, or it is a [Reload Card](#reload-cards).
 - Its product `type` is `SINGLE`. Multi-product payouts aren't supported.
 
 ## Response
@@ -64,6 +64,34 @@ A card redeemed online:
 - For cards redeemed online, send the customer to `url`. `code` is `null` for these cards.
 - `expiry_date` is `null` when the card doesn't expire.
 
+## Reload Cards
+
+<Info>
+  Reload Card fulfilment is enabled separately. Contact your Account Manager.
+</Info>
+
+For a [Reload Card](/features/prepaid-visa/introduction) order item, the same call issues the card and loads it. Send a body confirming the recipient accepted the card terms:
+
+```bash
+curl -X POST "https://api.runa.io/v2/order-item/E-01P2K5GWRECHT908FY184ZZ9VG/fulfilment" \
+  -H "X-Api-Key: $RUNA_API_KEY" \
+  -H "X-Api-Version: 2024-02-05" \
+  -H "Content-Type: application/json" \
+  -d '{"terms_accepted": true}'
+```
+
+```json
+{
+  "card_status": "ACTIVE",
+  "expiry_year_month": "2029-04",
+  "loaded_amount": { "amount": "75.00", "currency": "USD" },
+  "balance": { "amount": "120.00", "currency": "USD" }
+}
+```
+
+- The order item must use the `RECIPIENT` distribution method. The body also accepts `first_name` and `last_name`.
+- `202` with type `in_progress` means the card is still being issued or loaded. Retry after the number of seconds in the `Retry-After` header.
+
 ## Retries
 
 The call is synchronous and idempotent per order item. Calling it again for the same order item returns the card already issued and never issues a second one, so it's safe to retry after a timeout or a `5xx` error.
@@ -78,16 +106,17 @@ Errors use the standard [error response](/reference/2024-02-05/errors) with a `t
 
 | Status | `type`                                                       | What to do                                                                                                                                   |
 | ------ | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `400`  | `bad_request`                                                | Check the order item ID has the form `E-…`.                                                                                                  |
+| `400`  | `bad_request`                                                | Check the order item ID has the form `E-…`. For a Reload Card, check the request body.                                                       |
 | `401`  | `unauthorized`                                               | Send a valid API key in the `X-Api-Key` header.                                                                                              |
-| `403`  | `forbidden`                                                  | Use a key with the `create:fulfilment` scope, or ask your Account Manager to enable the Fulfilment API.                                      |
+| `403`  | `forbidden`                                                  | Use a key with the `create:fulfilment` scope, or ask your Account Manager to enable the Fulfilment API or Reload Cards.                      |
 | `404`  | `not_found`                                                  | The order item doesn't exist on your account, or it has been cancelled.                                                                      |
 | `409`  | `payout_expired`, `payout_cancelled` or `product_not_active` | The card can't be issued in its current state. For an expired payout, place a new order.                                                     |
-| `422`  | `unsupported`                                                | The order item can't be fulfilled through the API. The recipient can redeem it through the payout link.                                      |
+| `422`  | `unsupported` or `payout_blocked`                            | The order item can't be fulfilled through the API, or Runa's fraud checks blocked the payout.                                                |
 | `424`  | `provider_fulfilment_error`                                  | The provider couldn't issue the card. Retry in a few minutes.                                                                                |
 | `429`  | `rate_limit`                                                 | Retry after the number of seconds in the `Retry-After` header when it's present; otherwise wait 10 seconds. See [Rate limits](#rate-limits). |
 | `500`  | `internal_server_error`                                      | Retry the same call: if the card was issued in the meantime, it's returned. If it persists, contact ordersupport@runa.io.                    |
 | `502`  | `internal_server_error`                                      | An unexpected error occurred. Retry the same call.                                                                                           |
+| `503`  | `balance_unavailable`                                        | The Reload Card is loaded, but its balance couldn't be read. Retry after the number of seconds in the `Retry-After` header.                  |
 | `504`  | `timeout`                                                    | The request timed out. The card may still be issued: retry the same call to get it.                                                          |
 
 ## Migrating from the Redemption API
