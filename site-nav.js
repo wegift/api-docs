@@ -206,9 +206,19 @@
     if (!nav || !actions) return;
     root.classList.add("rh-sitenav-ready");
     if (!nav.offsetWidth) return;
+    const navBox = nav.getBoundingClientRect();
+    const leftNeighbours = [...nav.parentElement.children].filter(
+      (element) =>
+        element !== nav &&
+        element.offsetWidth &&
+        getComputedStyle(element).position !== "absolute",
+    );
+    const leftEdge = Math.max(
+      ...leftNeighbours.map((element) => element.getBoundingClientRect().right),
+    );
     const fits =
-      nav.getBoundingClientRect().right + 16 <=
-      actions.getBoundingClientRect().left;
+      navBox.left - 16 >= leftEdge &&
+      navBox.right + 16 <= actions.getBoundingClientRect().left;
     root.classList.toggle("rh-sitenav-ready", fits);
   }
 

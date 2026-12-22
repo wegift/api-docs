@@ -86,6 +86,11 @@ html {
   color: var(--rv-dark-text-2) !important;
 }
 
+#navbar .navbar-link a {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
 #navbar .navbar-link a:hover,
 #navbar .nav-tabs-item:hover {
   color: white !important;
@@ -177,10 +182,21 @@ html {
   background: var(--rv-brand-gradient) !important;
 }
 
+/* Logo at the site's size */
+#navbar .nav-logo {
+  height: 2rem !important;
+}
+
+/* Theme switching lives in the footer, keeping the header identical to runa.io's */
+#navbar button[aria-label="Toggle dark mode"],
+#navbar [data-component-part="theme-preference-menu-trigger"] {
+  display: none !important;
+}
+
 /* Primary CTA: brand-gradient pill with ink text, as on runa.io */
 #topbar-cta-button a {
-  min-height: 40px;
-  padding: 0 1.25rem;
+  min-height: 44px;
+  padding: 0 1.5rem;
   font-size: 15px;
 }
 
@@ -398,11 +414,11 @@ a.card:hover {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.5rem 0.625rem;
+  padding: 0.5rem 1rem;
   border-radius: 999px;
   font-size: 15px;
   font-weight: 500;
-  color: var(--rv-dark-text-2);
+  color: rgba(255, 255, 255, 0.92);
   white-space: nowrap;
   transition: color 0.3s var(--rv-ease);
 }
@@ -483,9 +499,12 @@ a.card:hover {
 }
 
 @media (min-width: 1280px) {
+  /* Centred in the top row, as on runa.io */
   .rh-sitenav-ready #rh-sitenav {
     display: block;
-    margin-left: 0.5rem;
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
   }
 
   /* The site menus take the centre of the top row; search moves down beside the tabs */
@@ -500,6 +519,28 @@ a.card:hover {
 
   .rh-sitenav-ready #navbar div.relative:has(> #assistant-entry) {
     width: 480px;
+  }
+
+  /* API version picker joins search in the tabs row, keeping the top row like runa.io's */
+  .rh-sitenav-ready
+    #navbar
+    div:has(
+      > [data-component-part="version-select-trigger"],
+      > button[aria-haspopup="menu"].rounded-full
+    ) {
+    position: absolute;
+    top: 100%;
+    right: calc(320px + 0.75rem);
+    height: 3rem;
+  }
+
+  .rh-sitenav-ready
+    #navbar:has(#assistant-entry)
+    div:has(
+      > [data-component-part="version-select-trigger"],
+      > button[aria-haspopup="menu"].rounded-full
+    ) {
+    right: calc(480px + 0.75rem);
   }
 
   .rh-sitenav-ready #navbar .navbar-link:has(a[href="https://runa.io"]) {
@@ -528,4 +569,16 @@ a.card:hover {
 .tryit-button:hover {
   opacity: 1 !important;
   filter: brightness(1.08) saturate(1.1);
+}
+
+@media (max-width: 1535px) {
+  .rh-sitenav-trigger {
+    padding-inline: 0.75rem;
+  }
+}
+
+@media (max-width: 1399px) {
+  .rh-sitenav-trigger {
+    padding-inline: 0.5rem;
+  }
 }
