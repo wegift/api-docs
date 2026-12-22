@@ -105,6 +105,20 @@ html {
   align-items: center;
 }
 
+/* API version picker */
+#navbar button[aria-haspopup="menu"].rounded-full {
+  background: transparent !important;
+  border-color: var(--rv-dark-line) !important;
+  color: var(--rv-dark-text-2) !important;
+  font-family: var(--rv-mono);
+  font-weight: 500;
+}
+
+#navbar button[aria-haspopup="menu"].rounded-full:hover {
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: white !important;
+}
+
 #search-bar-entry {
   background: var(--rv-raised-dark) !important;
   color: var(--rv-dark-text-2) !important;
@@ -348,7 +362,7 @@ a.card:hover {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 0.625rem;
   border-radius: 999px;
   font-size: 15px;
   font-weight: 500;
@@ -435,7 +449,7 @@ a.card:hover {
 @media (min-width: 1280px) {
   .rh-sitenav-ready #rh-sitenav {
     display: block;
-    margin-left: 1rem;
+    margin-left: 0.5rem;
   }
 
   /* The site menus take the centre of the top row; search moves down beside the tabs */

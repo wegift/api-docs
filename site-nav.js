@@ -180,8 +180,25 @@
     const nav = buildNav();
     wire(nav);
     host.append(nav);
-    document.documentElement.classList.add("rh-sitenav-ready");
+    fit();
   }
+
+  // Show the menus only when they fit beside the logo, version picker and actions;
+  // otherwise Mintlify's own compact navbar (with its runa.io link) remains.
+  function fit() {
+    const root = document.documentElement;
+    const nav = document.getElementById(NAV_ID);
+    const actions = document.querySelector("#navbar nav.text-sm");
+    if (!nav || !actions) return;
+    root.classList.add("rh-sitenav-ready");
+    if (!nav.offsetWidth) return;
+    const fits =
+      nav.getBoundingClientRect().right + 16 <=
+      actions.getBoundingClientRect().left;
+    root.classList.toggle("rh-sitenav-ready", fits);
+  }
+
+  window.addEventListener("resize", fit);
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
@@ -196,9 +213,13 @@
   });
 
   // Mintlify re-renders the navbar on client-side navigation, so re-mount when it does.
-  new MutationObserver(mount).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-  });
+  let lastPath = location.pathname;
+  new MutationObserver(() => {
+    mount();
+    if (location.pathname !== lastPath) {
+      lastPath = location.pathname;
+      fit();
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
   mount();
 })();

@@ -27,6 +27,13 @@ export const Arrow = () => (
   </Icon>
 );
 
+export const WithArrow = ({ label }) => (
+  <>
+    <span>{label}</span>
+    <Arrow />
+  </>
+);
+
 export const Waves = () => (
   <svg
     className="rh-hero-waves"
@@ -161,8 +168,7 @@ export const OrderRequest = () => (
       </p>
       <div className="rh-actions">
         <a className="rh-btn rh-btn--primary" href="/getting-started/steps">
-          <span>Get started</span>
-          <Arrow />
+          <WithArrow label="Get started" />
         </a>
         <a
           className="rh-btn rh-btn--ghost"
@@ -202,7 +208,7 @@ export const OrderRequest = () => (
           </Icon>
         </span>
         <span className="rh-card-title">
-          Quickstart <Arrow />
+          <WithArrow label="Quickstart" />
         </span>
         <span className="rh-card-body">
           Get an API key and make your first order in minutes.
@@ -216,7 +222,7 @@ export const OrderRequest = () => (
           </Icon>
         </span>
         <span className="rh-card-title">
-          Guides <Arrow />
+          <WithArrow label="Guides" />
         </span>
         <span className="rh-card-body">
           Walkthroughs for building payout flows with Runa.
@@ -230,7 +236,7 @@ export const OrderRequest = () => (
           </Icon>
         </span>
         <span className="rh-card-title">
-          API reference <Arrow />
+          <WithArrow label="API reference" />
         </span>
         <span className="rh-card-body">
           Every endpoint, request, response and webhook.
@@ -245,7 +251,7 @@ export const OrderRequest = () => (
           </Icon>
         </span>
         <span className="rh-card-title">
-          Sandbox <Arrow />
+          <WithArrow label="Sandbox" />
         </span>
         <span className="rh-card-body">
           Test in the playground without real orders or real money.
@@ -260,7 +266,7 @@ export const OrderRequest = () => (
     <div className="rh-section-head">
       <h2 className="rh-heading">Explore the platform</h2>
       <a className="rh-link" href="/introduction">
-        All guides <Arrow />
+        <WithArrow label="All guides" />
       </a>
     </div>
     <div className="rh-grid rh-grid--3">
@@ -372,8 +378,7 @@ export const OrderRequest = () => (
           className="rh-btn rh-btn--primary"
           href="/best-practices/before-you-go-live"
         >
-          <span>Go-live checklist</span>
-          <Arrow />
+          <WithArrow label="Go-live checklist" />
         </a>
         <a className="rh-btn rh-btn--secondary" href="https://runa.io/demo">
           Book a demo

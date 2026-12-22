@@ -616,3 +616,9 @@
   line-height: 1.6;
   color: var(--rh-text-2);
 }
+
+@media (max-width: 639px) {
+  .rh-code-url {
+    display: none;
+  }
+}
