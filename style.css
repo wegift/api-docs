@@ -297,10 +297,20 @@ a.card:hover {
 }
 
 #footer p {
-  font-family: var(--rv-mono);
-  font-weight: 500 !important;
-  letter-spacing: 0.02em;
-  color: var(--rv-dark-text-2) !important;
+  font-family: Lineca, system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em;
+  color: var(--rv-green) !important;
+}
+
+#footer .border-t,
+#footer [class*="border-"] {
+  border-color: var(--rv-dark-line) !important;
+}
+
+#footer .h-\[1px\] {
+  background: var(--rv-dark-line) !important;
 }
 
 #footer a {
@@ -313,7 +323,6 @@ a.card:hover {
 
 #footer svg {
   color: var(--rv-dark-text-2);
-  background-color: var(--rv-dark-text-2);
 }
 
 /* ---------- runa.io site menus (injected by site-nav.js) ---------- */
