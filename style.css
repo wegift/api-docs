@@ -462,6 +462,10 @@ a.card:hover {
     flex: none;
   }
 
+  .rh-sitenav-ready #navbar div.relative:has(> #assistant-entry) {
+    width: 480px;
+  }
+
   .rh-sitenav-ready #navbar .navbar-link:has(a[href="https://runa.io"]) {
     display: none;
   }
