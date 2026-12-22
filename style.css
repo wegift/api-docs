@@ -326,11 +326,6 @@ a.card:hover {
 
 /* ---------- Footer: dark, bookending the navbar ---------- */
 
-/* Mintlify hides the footer on custom-mode pages (Welcome); keep it so every page ends the same way */
-body:has(#navbar.is-custom) #footer {
-  display: flex !important;
-}
-
 #footer > div {
   max-width: 1356px;
   padding-left: 3rem;

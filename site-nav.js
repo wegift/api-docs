@@ -176,6 +176,16 @@
     });
   }
 
+  // Mintlify hides the footer on custom-mode pages (Welcome) with a layered !important
+  // rule that stylesheet CSS can't override; an inline style can.
+  function showFooterOnCustomPages() {
+    const footer = document.getElementById("footer");
+    if (!footer) return;
+    const isCustom = !!document.querySelector("#navbar.is-custom");
+    if (isCustom) footer.style.setProperty("display", "flex", "important");
+    else footer.style.removeProperty("display");
+  }
+
   function mount() {
     if (document.getElementById(NAV_ID)) return;
     const logoLink = document.querySelector("#navbar a:has(> .nav-logo)");
@@ -225,6 +235,8 @@
       lastPath = location.pathname;
       fit();
     }
+    showFooterOnCustomPages();
   }).observe(document.documentElement, { childList: true, subtree: true });
   mount();
+  showFooterOnCustomPages();
 })();
