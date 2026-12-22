@@ -1,119 +1,392 @@
 ---
 title: Welcome
-description: Send instant B2C payments your recipients will love
+description: Guides, API reference and tools for embedding Runa payouts in your product
 mode: custom
 ---
 
-import styles from "./welcome.css";
-
-<div
-  style={{
-minHeight: "85vh",
-display: "flex",
-flexDirection: "column",
-alignItems: "center",
-justifyContent: "flex-start",
-}}
->
-  {/* Logo and Title */}
-
-  <div
-    style={{ 
-  display: "flex", 
-  flexDirection: "column",
-  justifyContent: "center",
-  alignItems: "center",
-  backgroundColor: "black",
-  backgroundImage: "url(https://brand-assets.runa.io/api-hero-background.png)",
-  backgroundPosition: "top",
-  backgroundSize: "contain",
-  backgroundRepeat: "no-repeat",
-  width: "100%", padding: "4rem 0",
-  boxShadow: "0 0 20px 2px rgba(0, 0, 0, 0.4)",
-  }}
-    className="dark"
+export const Icon = ({ children, size = 18 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
   >
-    <div
-      style={{
-  background: "rgba(0,0,0,0.2)",
-  backdropFilter: "blur(6px) saturate(70%)",
-  padding: "1rem 2rem",
-  borderRadius: 16,
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center"
-  }}
-    >
-      <img src="https://brand-assets.runa.io/runa-developer-hub-white.svg" alt="Runa logo" style={{pointerEvents: "none", maxHeight: "96px"}} />
+    {children}
+  </svg>
+);
 
-      <h2
-        style={{
-      margin: "1.25rem 0 0.25rem 0",
-      fontSize: "1.25rem",
-      fontWeight: 800,
-      textAlign: "center",
-      color: "#fff"
-    }}
-      >
-        Start building smarter payouts
-      </h2>
+export const Arrow = () => (
+  <Icon size={16}>
+    <path d="M5 12h14" />
+    <path d="m12 5 7 7-7 7" />
+  </Icon>
+);
 
-      <p
-        style={{
-      margin: "0 0 1.5rem 0",
-      fontSize: "1rem",
-      fontWeight: 500,
-      textAlign: "center",
-      color: "#aaa",
-    }}
-      >
-        Get up and running with the Runa API - global, flexible, built for scale
+export const WithArrow = ({ label }) => (
+  <>
+    <span>{label}</span>
+    <Arrow />
+  </>
+);
+
+export const Waves = () => (
+  <svg
+    className="rh-hero-waves"
+    viewBox="0 0 1440 640"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="rh-wave-gradient" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stopColor="#eefc50" stopOpacity="0.35" />
+        <stop offset="35%" stopColor="#93ff82" stopOpacity="0.75" />
+        <stop offset="70%" stopColor="#00ffa3" stopOpacity="0.8" />
+        <stop offset="100%" stopColor="#0ce3f8" stopOpacity="0.2" />
+      </linearGradient>
+    </defs>
+    {Array.from({ length: 36 }, (_, i) => (
+      <path
+        key={i}
+        d={`M -80 ${250 + i * 3} C 360 ${120 + i * 9}, 760 ${40 + i * 4}, 1520 ${380 + i * 11}`}
+        stroke="url(#rh-wave-gradient)"
+        strokeWidth="1"
+        fill="none"
+      />
+    ))}
+  </svg>
+);
+
+export const ORDER_REQUEST = [
+  [["p", "{"]],
+  [
+    ["i", "  "],
+    ["k", '"payment_method"'],
+    ["p", ": {"],
+  ],
+  [
+    ["i", "    "],
+    ["k", '"type"'],
+    ["p", ": "],
+    ["s", '"ACCOUNT_BALANCE"'],
+    ["p", ","],
+  ],
+  [
+    ["i", "    "],
+    ["k", '"currency"'],
+    ["p", ": "],
+    ["s", '"USD"'],
+  ],
+  [
+    ["i", "  "],
+    ["p", "},"],
+  ],
+  [
+    ["i", "  "],
+    ["k", '"items"'],
+    ["p", ": [{"],
+  ],
+  [
+    ["i", "    "],
+    ["k", '"face_value"'],
+    ["p", ": "],
+    ["s", '"10.00"'],
+    ["p", ","],
+  ],
+  [
+    ["i", "    "],
+    ["k", '"distribution_method"'],
+    ["p", ": { "],
+    ["k", '"type"'],
+    ["p", ": "],
+    ["s", '"PAYOUT_LINK"'],
+    ["p", " },"],
+  ],
+  [
+    ["i", "    "],
+    ["k", '"products"'],
+    ["p", ": {"],
+  ],
+  [
+    ["i", "      "],
+    ["k", '"type"'],
+    ["p", ": "],
+    ["s", '"TEMPLATE"'],
+    ["p", ","],
+  ],
+  [
+    ["i", "      "],
+    ["k", '"template_id"'],
+    ["p", ": "],
+    ["s", '"PT-01HQ12PV4B8X…"'],
+  ],
+  [
+    ["i", "    "],
+    ["p", "}"],
+  ],
+  [
+    ["i", "  "],
+    ["p", "}]"],
+  ],
+  [["p", "}"]],
+];
+
+export const OrderRequest = () => (
+  <pre className="rh-code">
+    <code>
+      {ORDER_REQUEST.map((line, lineIndex) => (
+        <span className="rh-code-line" key={lineIndex}>
+          {line.map(([kind, text], tokenIndex) => (
+            <span className={`t-${kind}`} key={tokenIndex}>
+              {text}
+            </span>
+          ))}
+        </span>
+      ))}
+    </code>
+  </pre>
+);
+
+<div className="rh-welcome">
+
+<section className="rh-hero">
+  <Waves />
+  <div className="rh-container rh-hero-grid">
+    <div className="rh-hero-copy">
+      <p className="rh-eyebrow rh-eyebrow--dark">Runa Developer Hub</p>
+      <h1 className="rh-display">
+        Build payouts into your product<span className="rh-dot">.</span>
+      </h1>
+      <p className="rh-lead">
+        Guides, API reference and a sandbox for sending gift cards, prepaid
+        cards and Push to Card payouts from inside your own product. One
+        integration, one balance.
       </p>
+      <div className="rh-actions">
+        <a className="rh-btn rh-btn--primary" href="/getting-started/steps">
+          <WithArrow label="Get started" />
+        </a>
+        <a
+          className="rh-btn rh-btn--ghost"
+          href="/reference/2024-02-05/introduction"
+        >
+          API reference
+        </a>
+      </div>
+    </div>
+    <div
+      className="rh-code-card"
+      role="figure"
+      aria-label="Example request to create an order"
+    >
+      <div className="rh-code-head">
+        <span className="rh-method">POST</span>
+        <span className="rh-path">/v2/order</span>
+        <span className="rh-status">200 OK</span>
+      </div>
+      <OrderRequest />
+      <div className="rh-code-foot">
+        <span className="rh-live-dot" />
+        <span>Payout link ready</span>
+        <span className="rh-code-url">spend.playground.runa.io/0123…</span>
+      </div>
+    </div>
+  </div>
+</section>
 
-      <a href="/introduction" className="hero-button">
-        Explore our documentation
+<section className="rh-section rh-section--paper">
+  <div className="rh-container">
+    <h2 className="rh-heading">Start here</h2>
+    <div className="rh-grid rh-grid--4">
+      <a className="rh-card" href="/getting-started/steps">
+        <span className="rh-chip rh-chip--lime">
+          <Icon>
+            <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+          </Icon>
+        </span>
+        <span className="rh-card-title">
+          <WithArrow label="Quickstart" />
+        </span>
+        <span className="rh-card-body">
+          Get an API key and make your first order in minutes.
+        </span>
+      </a>
+      <a className="rh-card" href="/introduction">
+        <span className="rh-chip rh-chip--green">
+          <Icon>
+            <path d="M12 7v14" />
+            <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+          </Icon>
+        </span>
+        <span className="rh-card-title">
+          <WithArrow label="Guides" />
+        </span>
+        <span className="rh-card-body">
+          Walkthroughs for building payout flows with Runa.
+        </span>
+      </a>
+      <a className="rh-card" href="/reference/2024-02-05/introduction">
+        <span className="rh-chip rh-chip--cyan">
+          <Icon>
+            <path d="m16 18 6-6-6-6" />
+            <path d="m8 6-6 6 6 6" />
+          </Icon>
+        </span>
+        <span className="rh-card-title">
+          <WithArrow label="API reference" />
+        </span>
+        <span className="rh-card-body">
+          Every endpoint, request, response and webhook.
+        </span>
+      </a>
+      <a className="rh-card" href="/reference/2024-02-05/playground">
+        <span className="rh-chip rh-chip--violet">
+          <Icon>
+            <path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" />
+            <path d="M6.453 15h11.094" />
+            <path d="M8.5 2h7" />
+          </Icon>
+        </span>
+        <span className="rh-card-title">
+          <WithArrow label="Sandbox" />
+        </span>
+        <span className="rh-card-body">
+          Test in the playground without real orders or real money.
+        </span>
       </a>
     </div>
   </div>
+</section>
 
-  {/* Tools and Guides */}
-
-  <div
-    style={{
-  flexGrow: 3,
-  width: "100%",
-  maxWidth: "90vw",
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center"
-}}
-    className="pt-12 lg:pt-24 pb-6 lg:pb-24"
-  >
-    <div
-      style={{
-      maxWidth: 1100,
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-}}
-    >
-      <h2 style={{ fontSize: "1.5rem", fontWeight: 600, marginBottom: "2rem" }} className="text-black dark:text-white">
-        Get started with our tools and guides
-      </h2>
-
-      <CardGroup cols={3} rows={2}>
-        <Card title="Get started" icon="flag-swallowtail" href="/getting-started">
-          Make your first API call in minutes
-        </Card>
-
-        <Card title="API Guides" icon="book" href="/introduction">
-          Walkthroughs for building payout flows with Runa
-        </Card>
-
-        <Card title="API Reference" icon="gear" href="/reference">
-          Detailed reference documentation for every endpoint, request, and response
-        </Card>
-      </CardGroup>
+<section className="rh-section">
+  <div className="rh-container">
+    <div className="rh-section-head">
+      <h2 className="rh-heading">Explore the platform</h2>
+      <a className="rh-link" href="/introduction">
+        <WithArrow label="All guides" />
+      </a>
+    </div>
+    <div className="rh-grid rh-grid--3">
+      <a className="rh-tile" href="/features/product-catalog">
+        <span className="rh-eyebrow">Catalog</span>
+        <span className="rh-tile-title">Product catalog</span>
+        <span className="rh-card-body">
+          Fetch the latest catalog of products available for your payouts.
+        </span>
+      </a>
+      <a className="rh-tile" href="/features/push-to-card/introduction">
+        <span className="rh-eyebrow">Payouts</span>
+        <span className="rh-tile-title">Push to Card</span>
+        <span className="rh-card-body">
+          Push funds straight to recipients' cards for faster access.
+        </span>
+      </a>
+      <a className="rh-tile" href="/features/prepaid-visa/introduction">
+        <span className="rh-eyebrow">Cards</span>
+        <span className="rh-tile-title">Prepaid Visa cards</span>
+        <span className="rh-card-body">
+          Send funds as instantly delivered, digital Visa prepaid cards.
+        </span>
+      </a>
+      <a className="rh-tile" href="/features/embedded-fx">
+        <span className="rh-eyebrow">FX</span>
+        <span className="rh-tile-title">Embedded FX</span>
+        <span className="rh-card-body">
+          Pay for an order using your funds in another currency.
+        </span>
+      </a>
+      <a className="rh-tile" href="/features/user-redemption-templates">
+        <span className="rh-eyebrow">Experience</span>
+        <span className="rh-tile-title">Branded redemption</span>
+        <span className="rh-card-body">
+          Add your own branding to what recipients see when they redeem.
+        </span>
+      </a>
+      <a className="rh-tile" href="/features/shop-checkout">
+        <span className="rh-eyebrow">Checkout</span>
+        <span className="rh-tile-title">Shop checkout</span>
+        <span className="rh-card-body">
+          Let your users pay for gift cards on a Runa-hosted checkout.
+        </span>
+      </a>
     </div>
   </div>
+</section>
+
+<section className="rh-section rh-section--ink">
+  <div className="rh-container">
+    <h2 className="rh-heading">Built for production</h2>
+    <div className="rh-bento">
+      <a
+        className="rh-bento-tile rh-bento-tile--wide"
+        href="/best-practices/idempotency"
+      >
+        <span className="rh-eyebrow rh-eyebrow--dark">X-Idempotency-Key</span>
+        <span className="rh-tile-title">Idempotency</span>
+        <span className="rh-card-body">
+          Retry a request safely without sending twice.
+        </span>
+      </a>
+      <a className="rh-bento-tile" href="/reference/webhooks">
+        <span className="rh-eyebrow rh-eyebrow--dark">order.completed</span>
+        <span className="rh-tile-title">Webhooks</span>
+        <span className="rh-card-body">
+          Real-time updates on your orders and the product catalog.
+        </span>
+      </a>
+      <a
+        className="rh-bento-tile"
+        href="/getting-started/first-order/which-mode"
+      >
+        <span className="rh-eyebrow rh-eyebrow--dark">X-Execution-Mode</span>
+        <span className="rh-tile-title">Sync or async</span>
+        <span className="rh-card-body">
+          Pick the ordering mode that fits your flow.
+        </span>
+      </a>
+      <a
+        className="rh-bento-tile rh-bento-tile--wide"
+        href="/best-practices/api-versioning"
+      >
+        <span className="rh-eyebrow rh-eyebrow--dark">
+          X-Api-Version: 2024-02-05
+        </span>
+        <span className="rh-tile-title">Versioned API</span>
+        <span className="rh-card-body">
+          Dated versions and a public changelog.
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section className="rh-section rh-cta-section">
+  <div className="rh-container">
+    <div className="rh-cta">
+      <div>
+        <h2 className="rh-heading">Ready to go live?</h2>
+        <p className="rh-cta-copy">
+          Work through the go-live checklist, or talk to our team about
+          production access.
+        </p>
+      </div>
+      <div className="rh-actions">
+        <a
+          className="rh-btn rh-btn--primary"
+          href="/best-practices/before-you-go-live"
+        >
+          <WithArrow label="Go-live checklist" />
+        </a>
+        <a className="rh-btn rh-btn--secondary" href="https://runa.io/demo">
+          Book a demo
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
 </div>

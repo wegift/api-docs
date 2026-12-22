@@ -1,87 +1,584 @@
+/*
+ * Runa Developer Hub theme.
+ * Tokens mirror the runa.io site (v4 design): ink, paper, lines, brand gradient,
+ * Lineca display headings, Inter body, JetBrains Mono eyebrows.
+ * The navbar stays dark in both modes so the hub reads as distinct from the marketing site.
+ */
+
+/* JetBrains Mono (SIL Open Font Licence), self-hosted for eyebrows as on runa.io */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/assets/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --rv-ink: #0b1215;
+  --rv-ink-hover: #263136;
+  --rv-raised-dark: #151c22;
+  --rv-card-dark: #121b1f;
+  --rv-paper: #faf9f7;
+  --rv-line: #e4e8ec;
+  --rv-line-neutral: #d5dbe0;
+  --rv-dark-line: rgba(255, 255, 255, 0.12);
+  --rv-text-2: #5a6570;
+  --rv-dark-text-2: #aeb8c0;
+  --rv-green: #00ffa3;
+  --rv-green-ink: #00794f;
+  --rv-lime: #93ff82;
+  --rv-lemon: #eefc50;
+  --rv-brand-gradient: linear-gradient(
+    45deg,
+    #00ffa3 0%,
+    #93ff82 48.31%,
+    #eefc50 94.4%
+  );
+  --rv-shadow:
+    0 1px 2px rgba(11, 18, 21, 0.04), 0 8px 24px -12px rgba(11, 18, 21, 0.14);
+  --rv-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --rv-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+/* Mintlify derives a greenish grey scale from the primary colour; use runa.io's blue-grey inks instead */
+:root:root {
+  --gray-50: 244 246 248;
+  --gray-100: 236 239 242;
+  --gray-200: 228 232 236;
+  --gray-300: 213 219 224;
+  --gray-400: 174 184 192;
+  --gray-500: 122 133 143;
+  --gray-600: 90 101 112;
+  --gray-700: 58 68 76;
+  --gray-800: 38 49 54;
+  --gray-900: 21 28 34;
+  --gray-950: 11 18 21;
+}
+
 html {
   /* Force scrollbar to always appear to prevent content jumps */
   overflow-y: scroll;
 }
 
-#navbar {
-  background: black !important;
+/* ---------- Navbar: always dark ---------- */
+
+#navbar,
+#navbar-transition {
+  background: var(--rv-ink) !important;
   color-scheme: dark;
   color: white !important;
 }
 
-#navbar-transition {
-  background: black !important;
+#navbar-transition,
+#navbar .border-b {
+  border-color: var(--rv-dark-line) !important;
 }
 
 #navbar .text-gray-800,
-#navbar .text-gray-600,
-#navbar .text-gray-700 {
+#navbar .text-gray-700,
+#navbar .text-gray-900 {
   color: white !important;
 }
 
-.nav-logo.hidden {
-  display: block !important;
+#navbar .text-gray-600,
+#navbar .text-gray-500 {
+  color: var(--rv-dark-text-2) !important;
 }
 
-.nav-logo.block {
+#navbar .navbar-link a {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+#navbar .navbar-link a:hover,
+#navbar .nav-tabs-item:hover {
+  color: white !important;
+}
+
+/* Always show the white logo on the dark navbar */
+#navbar .nav-logo.dark\:hidden {
   display: none !important;
 }
 
-#search-bar-entry {
-  background: black !important;
+#navbar .nav-logo.dark\:block {
+  display: block !important;
+}
+
+/* "Developers" wordmark beside the logo, signalling the developer hub */
+#navbar a:has(> .nav-logo)::after {
+  content: "Developers";
+  margin-left: 0.75rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--rv-dark-line);
+  font-family: var(--rv-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  line-height: 1.25rem;
+  color: var(--rv-dark-text-2);
+  white-space: nowrap;
+}
+
+#navbar a:has(> .nav-logo) {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* API version picker */
+#navbar button[aria-haspopup="menu"].rounded-full,
+#navbar [data-component-part="version-select-trigger"] {
+  background: transparent !important;
+  border-color: var(--rv-dark-line) !important;
+  color: var(--rv-dark-text-2) !important;
+  font-family: var(--rv-mono);
+  font-weight: 500;
+}
+
+#navbar button[aria-haspopup="menu"].rounded-full:hover,
+#navbar [data-component-part="version-select-trigger"]:hover {
+  border-color: rgba(255, 255, 255, 0.28) !important;
   color: white !important;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+#search-bar-entry {
+  background: var(--rv-raised-dark) !important;
+  color: var(--rv-dark-text-2) !important;
+  border-radius: 999px;
+  box-shadow: none;
+  --tw-ring-color: var(--rv-dark-line) !important;
+}
+
+#search-bar-entry:hover {
+  --tw-ring-color: rgba(255, 255, 255, 0.24) !important;
 }
 
 #assistant-entry {
-  background: white;
+  background: var(--rv-raised-dark) !important;
+  border-radius: 999px;
+  --tw-ring-color: var(--rv-dark-line) !important;
 }
 
+#assistant-entry,
 #assistant-entry .text-gray-700,
 #assistant-entry .text-gray-500 {
-  color: black !important;
+  color: white !important;
 }
 
 #chat-assistant-sheet {
-  border-left: 1px solid #e5e7eb;
+  border-left: 1px solid var(--rv-line);
 }
 
-/* Override the default height of the active tab indicator, too thin when we have a black header on white page */
+/* Tabs */
+.nav-tabs-item {
+  font-weight: 500 !important;
+}
+
 .nav-tabs [class*="h-[1.5px]"] {
-  height: 3px !important;
+  height: 2px !important;
 }
 
-/* Add gradient to header button */
-#navbar a[href="https://app.runa.io"] .bg-primary-dark
-{
-  background: linear-gradient(20deg, #00ffa3, #93ff82, #eefc51) border-box;
-}
-#navbar a[href="https://app.runa.io"] .text-white, #navbar a[href="https://app.runa.io"] svg
-{
-  color: black;
+.nav-tabs [class*="h-[1.5px]"].bg-primary {
+  background: var(--rv-brand-gradient) !important;
 }
 
-/* Make page sidebar navigation links show in a higher contrast colour in light mode */
-#navigation-items .text-primary {
-  /* Force text to be black */
-  color: black;
+/* Logo at the site's size */
+#navbar .nav-logo {
+  height: 2rem !important;
 }
-#navigation-items .dark\:text-primary-light:is(.dark *) {
-  /* Restore colour on dark mode, default is fine */
-  color: rgb(var(--primary-light) / var(--tw-text-opacity));
+
+/* Theme switching lives in the footer, keeping the header identical to runa.io's */
+#navbar button[aria-label="Toggle dark mode"],
+#navbar [data-component-part="theme-preference-menu-trigger"] {
+  display: none !important;
 }
+
+/* Primary CTA: brand-gradient pill with ink text, as on runa.io */
+#topbar-cta-button a {
+  min-height: 44px;
+  padding: 0 1.5rem;
+  font-size: 15px;
+}
+
+#topbar-cta-button svg {
+  display: none;
+}
+
+#topbar-cta-button a > span:first-child {
+  background: var(--rv-brand-gradient);
+  transition: filter 0.3s var(--rv-ease);
+}
+
+#topbar-cta-button a:hover > span:first-child {
+  opacity: 1 !important;
+  filter: brightness(1.08) saturate(1.1);
+}
+
+#topbar-cta-button .text-white,
+#topbar-cta-button svg {
+  color: var(--rv-ink) !important;
+}
+
+/* ---------- Typography ---------- */
+
+h1,
+h2,
+h3,
+h4,
+#page-title {
+  letter-spacing: -0.02em;
+}
+
+#page-title {
+  font-weight: 400 !important;
+  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.prose :where(h2, h3, h4):not(:where(.not-prose *)) {
+  font-weight: 400 !important;
+}
+
+/* Breadcrumb eyebrow above page titles */
+#header > div > div:first-child,
+#header .breadcrumb-list {
+  font-family: var(--rv-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+#header > div > div:first-child,
+#header > div > div:first-child a,
+#header .breadcrumb-item,
+#header .breadcrumb-item a {
+  color: var(--rv-green-ink) !important;
+}
+
+.dark #header > div > div:first-child,
+.dark #header > div > div:first-child a,
+.dark #header .breadcrumb-item,
+.dark #header .breadcrumb-item a {
+  color: var(--rv-lime) !important;
+}
+
+/* Inline links: ink text with a green underline (Mintlify draws it as a bottom border) */
+.prose a.link:not(.card) {
+  color: inherit;
+  border-bottom-color: var(--rv-green-ink);
+}
+
+.dark .prose a.link:not(.card) {
+  border-bottom-color: var(--rv-green);
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar-group-header,
+#sidebar-title {
+  font-family: var(--rv-mono);
+  font-size: 12.5px;
+  font-weight: 500 !important;
+  letter-spacing: 0.02em;
+  color: var(--rv-text-2) !important;
+}
+
+.dark .sidebar-group-header,
+.dark #sidebar-title {
+  color: var(--rv-dark-text-2) !important;
+}
+
+#navigation-items a.bg-primary\/10 {
+  background-color: rgba(0, 255, 163, 0.12);
+  color: var(--rv-ink);
+  font-weight: 500;
+  box-shadow: inset 2px 0 0 var(--rv-green-ink);
+}
+
+.dark #navigation-items a.bg-primary\/10 {
+  background-color: rgba(0, 255, 163, 0.08);
+  color: var(--rv-green);
+  box-shadow: inset 2px 0 0 var(--rv-green);
+}
+
+#navigation-items a.bg-primary\/10 svg,
 #navigation-items .bg-primary {
-  /* The icon also needs to be black */
-  background-color: black;
+  color: var(--rv-ink);
+  background-color: var(--rv-ink);
 }
-#navigation-items .dark\:bg-primary-light:is(.dark *) {
-  /* Restore icon colour on dark mode, default is fine */
-  background-color: rgb(var(--primary-light) / var(--tw-bg-opacity));
+
+.dark #navigation-items a.bg-primary\/10 svg,
+.dark #navigation-items .bg-primary {
+  color: var(--rv-green);
+  background-color: var(--rv-green);
 }
-#navigation-items .bg-primary\/10 {
-  /* The icon also needs to be black */
-  background-color: rgb(var(--primary) / 0.2);
+
+/* ---------- Cards ---------- */
+
+.card {
+  border-color: rgba(11, 18, 21, 0.1) !important;
+  border-radius: 20px !important;
+  transition:
+    border-color 0.3s var(--rv-ease),
+    transform 0.3s var(--rv-ease);
 }
-#navigation-items .dark\:bg-primary-light\/10:is(.dark *) {
-  background-color: rgb(var(--primary-light) / 0.2);
+
+a.card:hover {
+  border-color: var(--rv-ink) !important;
+}
+
+.dark .card {
+  background: var(--rv-card-dark) !important;
+  border-color: var(--rv-dark-line) !important;
+  box-shadow: none;
+}
+
+.dark a.card:hover {
+  border-color: var(--rv-green) !important;
+}
+
+.card [data-component-part="card-title"] {
+  font-weight: 500;
+}
+
+/* ---------- Footer: dark, bookending the navbar ---------- */
+
+#footer > div {
+  max-width: 1356px;
+  padding-left: 3rem;
+  padding-right: 3rem;
+}
+
+#footer {
+  background: var(--rv-ink);
+  border-color: var(--rv-dark-line) !important;
+  color-scheme: dark;
+}
+
+#footer .nav-logo.dark\:hidden {
+  display: none !important;
+}
+
+#footer .nav-logo.dark\:block {
+  display: block !important;
+}
+
+#footer p.font-semibold {
+  font-family: Lineca, system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em;
+  color: var(--rv-green) !important;
+}
+
+#footer .border-t,
+#footer [class*="border-"] {
+  border-color: var(--rv-dark-line) !important;
+}
+
+#footer .h-\[1px\] {
+  background: var(--rv-dark-line) !important;
+}
+
+#footer a {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+#footer a:hover {
+  color: var(--rv-green) !important;
+}
+
+#footer svg {
+  color: var(--rv-dark-text-2);
+}
+
+/* ---------- runa.io site menus (injected by site-nav.js) ---------- */
+
+#rh-sitenav {
+  display: none;
+}
+
+#rh-sitenav > ul {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rh-sitenav-item {
+  position: relative;
+}
+
+.rh-sitenav-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  transition: color 0.3s var(--rv-ease);
+}
+
+.rh-sitenav-trigger svg {
+  transition: transform 0.3s var(--rv-ease);
+}
+
+.rh-sitenav-trigger:hover,
+.rh-sitenav-item.is-open .rh-sitenav-trigger,
+.rh-sitenav-trigger[data-current="true"] {
+  color: white;
+}
+
+.rh-sitenav-item.is-open .rh-sitenav-trigger svg {
+  transform: rotate(180deg);
+}
+
+.rh-sitenav-trigger:focus-visible {
+  outline: 2px solid var(--rv-green);
+  outline-offset: 2px;
+}
+
+.rh-sitenav-panel {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  padding-top: 0.75rem;
+  z-index: 50;
+}
+
+.rh-sitenav-panel > * {
+  position: relative;
+}
+
+.rh-sitenav-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0.75rem 0 0;
+  min-width: 280px;
+  background: var(--rv-card-dark);
+  border: 1px solid var(--rv-dark-line);
+  border-radius: 16px;
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.6);
+}
+
+.rh-sitenav-eyebrow {
+  margin: 0;
+  padding: 1.5rem 1.5rem 0.5rem;
+  font-family: var(--rv-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--rv-lime);
+}
+
+.rh-sitenav-panel ul {
+  width: 280px;
+  margin: 0;
+  padding: 0 0.75rem 1rem;
+  list-style: none;
+}
+
+.rh-sitenav-panel a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: white;
+  transition: background-color 0.3s var(--rv-ease);
+}
+
+.rh-sitenav-panel a:hover,
+.rh-sitenav-panel a:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+
+@media (min-width: 1280px) {
+  /* Centred in the top row, as on runa.io */
+  .rh-sitenav-ready #rh-sitenav {
+    display: block;
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  /* The site menus take the centre of the top row; search moves down beside the tabs */
+  .rh-sitenav-ready #navbar div.relative:has(> #search-bar-entry) {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 320px;
+    height: 3rem;
+    flex: none;
+  }
+
+  .rh-sitenav-ready #navbar div.relative:has(> #assistant-entry) {
+    width: 480px;
+  }
+
+  /* API version picker joins search in the tabs row, keeping the top row like runa.io's */
+  .rh-sitenav-ready
+    #navbar
+    div:has(
+      > [data-component-part="version-select-trigger"],
+      > button[aria-haspopup="menu"].rounded-full
+    ) {
+    position: absolute;
+    top: 100%;
+    right: calc(320px + 0.75rem);
+    height: 3rem;
+  }
+
+  .rh-sitenav-ready
+    #navbar:has(#assistant-entry)
+    div:has(
+      > [data-component-part="version-select-trigger"],
+      > button[aria-haspopup="menu"].rounded-full
+    ) {
+    right: calc(480px + 0.75rem);
+  }
+
+  .rh-sitenav-ready #navbar .navbar-link:has(a[href="https://runa.io"]) {
+    display: none;
+  }
+}
+
+#navbar [data-component-part="version-select-trigger"] {
+  border: 1px solid var(--rv-dark-line);
+  border-radius: 999px !important;
+  font-size: 12px;
+}
+
+/* API playground "Try it": brand-gradient pill instead of Mintlify blue */
+.tryit-button {
+  background: var(--rv-brand-gradient) !important;
+  color: var(--rv-ink) !important;
+  border-radius: 999px !important;
+}
+
+.tryit-button svg {
+  color: var(--rv-ink) !important;
+  fill: currentColor;
+}
+
+.tryit-button:hover {
+  opacity: 1 !important;
+  filter: brightness(1.08) saturate(1.1);
+}
+
+@media (max-width: 1535px) {
+  .rh-sitenav-trigger {
+    padding-inline: 0.75rem;
+  }
+}
+
+@media (max-width: 1399px) {
+  .rh-sitenav-trigger {
+    padding-inline: 0.5rem;
+  }
 }
