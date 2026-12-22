@@ -624,3 +624,9 @@
     display: none;
   }
 }
+
+@media (max-width: 1023px) {
+  .rh-hero-waves {
+    opacity: 0.35;
+  }
+}
