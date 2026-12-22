@@ -4,9 +4,9 @@
   "name": "Runa Developer Hub",
   "description": "Send instant B2C payments your recipients will love",
   "colors": {
-    "primary": "#62cc50",
-    "light": "#4fff7b",
-    "dark": "#3dd463"
+    "primary": "#00794f",
+    "light": "#00ffa3",
+    "dark": "#00794f"
   },
   "favicon": "/favicon.svg",
   "fonts": {
@@ -14,10 +14,10 @@
       "family": "Inter"
     },
     "heading": {
-      "family": "F37 Lineca",
-      "weight": 600,
+      "family": "Lineca",
+      "weight": 400,
       "format": "woff2",
-      "source": "https://brand-assets.runa.io/design-system/fonts/f37lineca/F37Lineca-Bold.woff2"
+      "source": "https://brand-assets.runa.io/design-system/fonts/f37lineca/F37Lineca-Regular.woff2"
     }
   },
   "styling": {
@@ -221,21 +221,126 @@
   },
   "logo": {
     "light": "https://brand-assets.runa.io/logo-horizontal-black.svg",
-    "dark": "https://brand-assets.runa.io/logo-horizontal-white.svg"
+    "dark": "https://brand-assets.runa.io/logo-horizontal-white.svg",
+    "href": "https://runa.io"
   },
   "navbar": {
-    "links": [],
+    "links": [
+      {
+        "label": "runa.io",
+        "href": "https://runa.io",
+        "icon": "arrow-up-right"
+      },
+      {
+        "label": "Log in",
+        "href": "https://app.runa.io"
+      }
+    ],
     "primary": {
       "type": "button",
-      "label": "Back to app",
-      "href": "https://app.runa.io"
+      "label": "Book a demo",
+      "href": "https://runa.io/demo"
     }
   },
   "footer": {
     "socials": {
       "website": "https://runa.io",
       "linkedin": "https://www.linkedin.com/company/runapayouts"
-    }
+    },
+    "links": [
+      {
+        "header": "Runa",
+        "items": [
+          {
+            "label": "Home",
+            "href": "https://runa.io"
+          },
+          {
+            "label": "Why Runa",
+            "href": "https://runa.io/why-runa"
+          },
+          {
+            "label": "Pricing",
+            "href": "https://runa.io/pricing"
+          },
+          {
+            "label": "Case studies",
+            "href": "https://runa.io/case-studies"
+          },
+          {
+            "label": "Blog",
+            "href": "https://runa.io/blog"
+          }
+        ]
+      },
+      {
+        "header": "Products",
+        "items": [
+          {
+            "label": "Gift card API",
+            "href": "https://runa.io/gift-card-api"
+          },
+          {
+            "label": "Gift cards",
+            "href": "https://runa.io/network/gift-cards"
+          },
+          {
+            "label": "Bulk gift cards",
+            "href": "https://runa.io/bulk-gift-cards"
+          },
+          {
+            "label": "FX",
+            "href": "https://runa.io/products/runa-fx"
+          }
+        ]
+      },
+      {
+        "header": "Developers",
+        "items": [
+          {
+            "label": "Developer overview",
+            "href": "https://runa.io/developers"
+          },
+          {
+            "label": "API reference",
+            "href": "/reference/2024-02-05/introduction"
+          },
+          {
+            "label": "Playground",
+            "href": "/reference/2024-02-05/playground"
+          },
+          {
+            "label": "API status",
+            "href": "https://status.runa.io/uptime"
+          }
+        ]
+      },
+      {
+        "header": "Company",
+        "items": [
+          {
+            "label": "About us",
+            "href": "https://runa.io/about"
+          },
+          {
+            "label": "Careers",
+            "href": "https://runa.io/careers"
+          },
+          {
+            "label": "Contact us",
+            "href": "https://runa.io/contact"
+          },
+          {
+            "label": "Business support",
+            "href": "https://runapay.zendesk.com/hc/en-gb"
+          },
+          {
+            "label": "Trust center",
+            "href": "https://trust.runa.io/"
+          }
+        ]
+      }
+    ]
   },
   "contextual": {
     "options": ["copy", "view", "chatgpt", "claude"]
@@ -373,7 +478,10 @@
       "source": "/docs/using-embedded-fx-embedded-fx-order",
       "destination": "/features/embedded-fx"
     },
-    { "source": "/docs/webhooks", "destination": "/reference/webhooks" },
+    {
+      "source": "/docs/webhooks",
+      "destination": "/reference/webhooks"
+    },
     {
       "source": "/page/changelog-landing-page",
       "destination": "/changelog"
@@ -470,5 +578,11 @@
       "source": "/reference/currency",
       "destination": "/reference/currencies"
     }
-  ]
+  ],
+  "background": {
+    "color": {
+      "light": "#ffffff",
+      "dark": "#0b1215"
+    }
+  }
 }
