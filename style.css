@@ -121,7 +121,8 @@ html {
 }
 
 /* API version picker */
-#navbar button[aria-haspopup="menu"].rounded-full {
+#navbar button[aria-haspopup="menu"].rounded-full,
+#navbar [data-component-part="version-select-trigger"] {
   background: transparent !important;
   border-color: var(--rv-dark-line) !important;
   color: var(--rv-dark-text-2) !important;
@@ -129,7 +130,8 @@ html {
   font-weight: 500;
 }
 
-#navbar button[aria-haspopup="menu"].rounded-full:hover {
+#navbar button[aria-haspopup="menu"].rounded-full:hover,
+#navbar [data-component-part="version-select-trigger"]:hover {
   border-color: rgba(255, 255, 255, 0.28) !important;
   color: white !important;
 }
@@ -222,19 +224,24 @@ h4,
 }
 
 /* Breadcrumb eyebrow above page titles */
-#header > div > div:first-child {
+#header > div > div:first-child,
+#header .breadcrumb-list {
   font-family: var(--rv-mono);
   font-size: 13px;
   letter-spacing: 0.02em;
 }
 
 #header > div > div:first-child,
-#header > div > div:first-child a {
+#header > div > div:first-child a,
+#header .breadcrumb-item,
+#header .breadcrumb-item a {
   color: var(--rv-green-ink) !important;
 }
 
 .dark #header > div > div:first-child,
-.dark #header > div > div:first-child a {
+.dark #header > div > div:first-child a,
+.dark #header .breadcrumb-item,
+.dark #header .breadcrumb-item a {
   color: var(--rv-lime) !important;
 }
 
@@ -498,4 +505,22 @@ a.card:hover {
   .rh-sitenav-ready #navbar .navbar-link:has(a[href="https://runa.io"]) {
     display: none;
   }
+}
+
+#navbar [data-component-part="version-select-trigger"] {
+  border: 1px solid var(--rv-dark-line);
+  border-radius: 999px !important;
+  font-size: 12px;
+}
+
+/* API playground "Try it": brand-gradient pill instead of Mintlify blue */
+.tryit-button {
+  background: var(--rv-brand-gradient) !important;
+  color: var(--rv-ink) !important;
+  border-radius: 999px !important;
+}
+
+.tryit-button:hover {
+  opacity: 1 !important;
+  filter: brightness(1.08) saturate(1.1);
 }
