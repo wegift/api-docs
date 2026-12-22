@@ -33,7 +33,7 @@
         "tab": "API Guides",
         "groups": [
           {
-            "group": "Runa Developer",
+            "group": "Overview",
             "pages": ["introduction"]
           },
           {

@@ -41,6 +41,21 @@
   --rv-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
+/* Mintlify derives a greenish grey scale from the primary colour; use runa.io's blue-grey inks instead */
+:root:root {
+  --gray-50: 244 246 248;
+  --gray-100: 236 239 242;
+  --gray-200: 228 232 236;
+  --gray-300: 213 219 224;
+  --gray-400: 174 184 192;
+  --gray-500: 122 133 143;
+  --gray-600: 90 101 112;
+  --gray-700: 58 68 76;
+  --gray-800: 38 49 54;
+  --gray-900: 21 28 34;
+  --gray-950: 11 18 21;
+}
+
 html {
   /* Force scrollbar to always appear to prevent content jumps */
   overflow-y: scroll;
@@ -162,7 +177,13 @@ html {
 
 /* Primary CTA: brand-gradient pill with ink text, as on runa.io */
 #topbar-cta-button a {
-  padding: 0.5rem 1.25rem;
+  min-height: 40px;
+  padding: 0 1.25rem;
+  font-size: 15px;
+}
+
+#topbar-cta-button svg {
+  display: none;
 }
 
 #topbar-cta-button a > span:first-child {
@@ -268,9 +289,8 @@ h4,
 /* ---------- Cards ---------- */
 
 .card {
-  border-color: var(--rv-line) !important;
-  border-radius: 16px !important;
-  box-shadow: var(--rv-shadow);
+  border-color: rgba(11, 18, 21, 0.1) !important;
+  border-radius: 20px !important;
   transition:
     border-color 0.3s var(--rv-ease),
     transform 0.3s var(--rv-ease);
@@ -295,6 +315,12 @@ a.card:hover {
 }
 
 /* ---------- Footer: dark, bookending the navbar ---------- */
+
+#footer > div {
+  max-width: 1356px;
+  padding-left: 3rem;
+  padding-right: 3rem;
+}
 
 #footer {
   background: var(--rv-ink);
