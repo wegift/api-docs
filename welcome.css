@@ -210,6 +210,7 @@
 
 .rh-code-card {
   position: relative;
+  margin: 0;
   border: 1px solid var(--rv-dark-line);
   border-radius: 16px;
   background: rgba(18, 27, 31, 0.82);

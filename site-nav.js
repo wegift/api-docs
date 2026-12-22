@@ -151,7 +151,10 @@
     nav.querySelectorAll(".rh-sitenav-item").forEach((item) => {
       let closeTimer;
       const trigger = item.querySelector(".rh-sitenav-trigger");
+      let openedByHoverAt = 0;
       trigger.addEventListener("click", () => {
+        // A mouse click straight after hover-open should keep the menu open, not toggle it shut
+        if (Date.now() - openedByHoverAt < 600) return;
         const open = !item.classList.contains("is-open");
         closeAll(item);
         setOpen(item, open);
@@ -159,6 +162,7 @@
       item.addEventListener("pointerenter", (event) => {
         if (event.pointerType !== "mouse") return;
         clearTimeout(closeTimer);
+        if (!item.classList.contains("is-open")) openedByHoverAt = Date.now();
         closeAll(item);
         setOpen(item, true);
       });
@@ -199,6 +203,7 @@
   }
 
   window.addEventListener("resize", fit);
+  document.fonts?.ready.then(fit);
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;

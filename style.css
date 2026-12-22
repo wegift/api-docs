@@ -238,11 +238,14 @@ h4,
   color: var(--rv-lime) !important;
 }
 
-/* Inline links: ink text with green underline, like runa.io */
-.prose a:not(.card):not([class*="not-prose"]) {
+/* Inline links: ink text with a green underline (Mintlify draws it as a bottom border) */
+.prose a.link:not(.card) {
   color: inherit;
-  text-decoration-color: var(--rv-green-ink);
-  text-underline-offset: 3px;
+  border-bottom-color: var(--rv-green-ink);
+}
+
+.dark .prose a.link:not(.card) {
+  border-bottom-color: var(--rv-green);
 }
 
 /* ---------- Sidebar ---------- */
@@ -336,7 +339,7 @@ a.card:hover {
   display: block !important;
 }
 
-#footer p {
+#footer p.font-semibold {
   font-family: Lineca, system-ui, sans-serif;
   font-size: 1.125rem;
   font-weight: 400 !important;
